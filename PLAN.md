@@ -20,7 +20,8 @@
 - [x] Fenêtre « Valider le gain » (Gaïa, bon, bonbons) : valider / le client refuse / lancé par erreur
 - [ ] Essai sur le vrai iPad par l'utilisateur (même Wi-Fi que le Mac)
 - [x] Version « full local » sans lien : rôles, carte « À reporter », onglet « Report roulette », bons sans blocage, AirDrop
-- [ ] iPad sans le Mac : solution à choisir par l'utilisateur (pas de GitHub)
+- [x] iPad sans le Mac : version hors ligne publiée sur GitHub Pages (compte killianeduvaud)
+- [x] Règles confirmées : une réduction par bouteille, une seule caisse cash (même fond)
 
 ---
 
@@ -118,5 +119,12 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 2. Installation locale sécurisée : le Mac crée un certificat, envoyé par AirDrop et approuvé dans les Réglages de l'iPad ; après une première ouverture, la caisse marche sur l'iPad sans Mac ni réseau (mode hors ligne).
 3. Tout sur le Mac (roulette + bouteilles sur le même écran).
 
+## Version hors ligne (publiée le 28/11/2026)
+- Adresse : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/ (dépôt public killianeduvaud/jeux-de-la-roulette-gaia).
+- sw.js garde une copie des 18 fichiers (internet d'abord, copie si pas de réseau) ; activé seulement sur *.github.io.
+- Sur github.io : en-tête « Caisse du PO · hors ligne », icône « Gaïa hors ligne », jamais de lien avec le Mac.
+- Testé : rechargement sans internet OK (police, Excel, vente, tirage). `.env` absent du site.
+- Après une modification : commit + push, puis changer `CACHE` dans sw.js si besoin de forcer une copie neuve.
+
 ## Prochaine action
-L'utilisateur choisit l'option pour l'iPad sans le Mac, et essaie sur le vrai iPad (voir LISEZ-MOI.txt). Ensuite, retours éventuels sur le design ou les règles (une réduction par bouteille, une seule caisse cash pour bouteilles + roulette).
+L'utilisateur essaie sur le vrai iPad (méthode Wi-Fi et icône « Gaïa hors ligne ») (voir LISEZ-MOI.txt). Ensuite, retours éventuels sur le design ou les règles (une réduction par bouteille, une seule caisse cash pour bouteilles + roulette).

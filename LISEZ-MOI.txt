@@ -28,11 +28,24 @@ SI LE WI-FI NE RELIE PAS LES APPAREILS
 - Si le Mac est éteint ou le Wi-Fi coupé pendant la vente, l'iPad continue tout seul
   et envoie ses ventes au Mac dès qu'il le retrouve.
 
+VERSION HORS LIGNE POUR L'IPAD (sans le Mac)
+- Adresse : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/
+- Installation, une seule fois, AVEC internet :
+  1. Ouvrez l'adresse dans Safari sur l'iPad.
+  2. Partager > « Sur l'écran d'accueil » (l'icône s'appelle « Gaïa hors ligne »).
+  3. Ouvrez une fois la caisse depuis cette icône.
+  Ensuite, l'icône marche sans internet, même en mode avion.
+- L'en-tête affiche « Caisse du PO · hors ligne » : c'est cette version.
+- Elle n'est jamais reliée au Mac : utilisez le mode sans lien ci-dessous (report ou AirDrop).
+- Ne mélangez pas sur une même journée l'icône « Gaïa hors ligne » et la caisse ouverte
+  depuis le Mac : ce sont deux mémoires différentes.
+- Supprimer l'icône supprime les ventes de cet iPad : exportez une sauvegarde chaque soir.
+
 VERSION SANS LIEN (« full local »)
 - Sur un ordinateur, double-cliquez sur index.html : la caisse marche sans internet ni serveur,
   avec les ventes gardées sur cet ordinateur.
-- Un iPad ne peut PAS ouvrir la caisse depuis un simple dossier de fichiers (il faut le Mac
-  et « Lancer la caisse », ou une installation à part).
+- Un iPad ne peut PAS ouvrir la caisse depuis un simple dossier de fichiers : utilisez
+  l'icône « Gaïa hors ligne » (ci-dessus) ou le Mac avec « Lancer la caisse ».
 - Deux appareils non reliés : dans Bilan > « Mode sans lien », choisissez le rôle de chacun.
   · « Roulette seule » : l'onglet Caisse roulette affiche une carte « À reporter »
     (parties, argent cash et Twint, Gaïa, bons, paquets de bonbons depuis le dernier report).

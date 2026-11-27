@@ -24,6 +24,7 @@ Roue du hasard pour la boisson Gaia (Gaia vendue 4 €, lancer de roue 1 €). P
 ## Plan en cours
 - Construction terminée et testée dans le navigateur, avec la fenêtre « Valider le gain » (statut des tirages : attente / valide / refuse).
 - Version « full local » faite : rôle d'appareil (localStorage gaia_caisse_role), carte « À reporter », onglet « Report roulette » (kind report). Pas de GitHub (refusé par l'utilisateur : il copie le dossier à la main).
-- En attente : choix de l'utilisateur pour l'iPad sans le Mac (partage de connexion iPhone, certificat local + hors ligne, ou tout sur le Mac).
+- Version hors ligne publiée : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/ (GitHub : compte killianeduvaud, PAS businessakr64-cloud ; vérifier `gh auth status` avant tout push). sw.js = mode hors ligne, actif seulement sur github.io.
+- Règles confirmées : une réduction par bouteille, une seule caisse cash.
 - Prochaine action : essai par l'utilisateur sur le vrai iPad, puis retours.
 - Détail : voir PLAN.md.
