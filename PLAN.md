@@ -1,0 +1,122 @@
+# Plan — Caisse Gaïa + mode Roulette
+
+## Étapes
+- [x] Valider le cadre (projet d'école, hors de France : validé)
+- [x] Valider les probabilités (Gaïa 1, bon 2 CHF 2, bonbons 3, relance 2, perdu 12 sur 20 cases)
+- [x] Lire le site de caisse existant (design, code, données)
+- [x] Maquette LayoutFlow : écran Roue, onglet Caisse roulette, écran Gros lot
+- [x] Copier le site de caisse dans le projet et le découper en fichiers clairs
+- [x] Corriger les bugs de la caisse actuelle
+- [x] Ajouter le sélecteur de mode Bouteilles / Roulette
+- [x] Onglet Caisse roulette : vendre des parties (1 CHF), cash ou Twint
+- [x] Écran Roue : roue SVG, tirage honnête, animation, résultat
+- [x] Animations : confettis du gros lot, petite fête pour bon et bonbons
+- [x] Bon roulette de 2 CHF utilisable à la caisse Bouteilles
+- [x] Bilan et cagnotte totale : bouteilles + roulette − bonbons
+- [x] Historique et export Excel avec la roulette
+- [x] Page de vérification : 100 000 tirages simulés (test.html)
+- [x] Ouverture sur iPad + Mac : serveur local, partage des ventes, code, icône d'app
+- [x] Tests dans le navigateur (ordinateur, tablette, téléphone) et mise à jour du LISEZ-MOI
+- [x] Fenêtre « Valider le gain » (Gaïa, bon, bonbons) : valider / le client refuse / lancé par erreur
+- [ ] Essai sur le vrai iPad par l'utilisateur (même Wi-Fi que le Mac)
+- [x] Version « full local » sans lien : rôles, carte « À reporter », onglet « Report roulette », bons sans blocage, AirDrop
+- [ ] iPad sans le Mac : solution à choisir par l'utilisateur (pas de GitHub)
+
+---
+
+## Le projet en une phrase
+On reprend la **caisse Gaïa existante** (vente de bouteilles à 4 CHF, cash ou Twint, cagnotte, bilan) et on y ajoute un **mode Roulette** : on vend des parties à 1 CHF, on lance la roue, et tout l'argent finit dans la même cagnotte.
+
+Source : `Vibe coding — Ressources/jeux-de-la-roulette-gaia/conversations/…/Gaia_caisse/` (index.html, assets, LISEZ-MOI.txt).
+
+## Maquette (LayoutFlow, projet « Caisse Gaïa — Roulette »)
+- **Roue** : en-tête Gaïa avec le nouveau sélecteur **Bouteilles / Roulette**, la roue à 20 cases (icône par lot, déesse au centre), compteur « 2 parties payées à jouer », bouton « Lancer la roue », dernier tirage, tableau « Les chances, en vrai ».
+- **Caisse roulette** : vendre des parties (compteur, total, cash/Twint, monnaie à rendre), chiffres de la roulette du jour, **cagnotte totale** (bouteilles + roulette − bonbons), derniers tirages.
+- **Gros lot** : plein écran orange avec confettis, « GAGNÉ ! », consigne pour recevoir la bouteille.
+- Polices de la maquette : remplaçantes (Baloo 2, Nunito, Caveat). Le vrai site garde les polices de la marque : Ackbar, Dustismo, Caveat.
+
+## La roue (inchangée)
+| Lot | Cases | Chance par lancer | Coût |
+|---|---|---|---|
+| 🥤 Gaïa offerte | 1 | 5 % | 1 bouteille du stock (4 CHF) |
+| 🎟️ Bon de 2 CHF | 2 | 10 % | 2 CHF au plus, quand il est utilisé |
+| 🍬 Bonbons | 3 | 15 % | 1 ou 2 paquets à 0,219 CHF |
+| 🔁 Relance gratuite | 2 | 10 % | 0 |
+| ❌ Perdu | 12 | 60 % | 0 |
+
+Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois sur 10 entre 12 et 38 CHF.
+
+## Fichiers du projet
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Structure : en-tête (logo, mode, jour, onglets) et toutes les vues (Vente, Roue, Caisse roulette, Historique, Bilan) |
+| `css/style.css` | Le design Gaïa repris du site actuel (couleurs, polices, cartes), plus la roue et les confettis |
+| `js/caisse.js` | Le code de la caisse actuelle, corrigé et commenté en français |
+| `js/roulette.js` | Les 20 cases, le tirage, le dessin de la roue, l'animation, les confettis, la vente de parties |
+| `assets/` | Copié tel quel : polices, logos, texture pêche, module Excel |
+| `test.html` | Simule 100 000 tirages et compare aux chances affichées |
+| `LISEZ-MOI.txt` | Mode d'emploi mis à jour (mode Roulette, bons de 2 CHF) |
+
+## Comment la roulette rejoint la caisse
+- **Sélecteur de mode** dans l'en-tête. Mode Bouteilles : onglets Vente, Historique, Bilan (comme aujourd'hui). Mode Roulette : onglets Roue, Caisse roulette, Historique, Bilan. Historique et Bilan sont communs aux deux modes.
+- **Vendre des parties** : 1 CHF la partie, cash ou Twint, monnaie à rendre. Chaque partie payée ajoute 1 au compteur de la roue.
+- **Lancer** : possible seulement s'il reste une partie payée. Une relance gratuite rend la partie sans paiement.
+- **Résultat enregistré** pour chaque tirage (numéro, heure, jour, lot). Pour les bonbons, la caisse choisit 1 ou 2 paquets.
+- **Gaïa gagnée** : sort du stock (« bouteilles restantes » baisse) sans entrer d'argent.
+- **Bon de 2 CHF** : nouveau compteur « Bons roulette (−2 CHF) » dans la vente de bouteilles, à côté des coupons de 1 CHF déjà présents. On suit les bons donnés et les bons utilisés.
+- **Cagnotte totale et Bilan** : ventes de bouteilles + parties de roulette − coût des bonbons. Le tableau « Ventes » reçoit une ligne Roulette, la rentabilité tient compte de tout.
+- **Réglages** (onglet Bilan) : prix d'une partie (1 CHF), valeur du bon roulette (2 CHF), prix d'un paquet de bonbons (0,219 CHF).
+- **Sauvegardes** : même enregistrement sur l'appareil, étendu aux parties et tirages. Les anciennes sauvegardes restent importables. L'export Excel reçoit une feuille « Roulette ».
+
+## Bugs repérés en lisant la caisse actuelle (à confirmer en testant)
+1. Prix d'une bouteille mis à 0 dans Réglages → le Bilan affiche « Encore environ Infinity bouteilles » (division par zéro).
+2. « Bouteilles restantes » peut devenir négatif si les ventes dépassent la production.
+3. Si les coupons couvrent tout le prix (total 0 CHF) en cash, il faut taper « 0 » pour valider. Le bon de 2 CHF rendra ce cas plus fréquent.
+4. Après une vente, le curseur va dans « Montant donné » même en Twint (le test regarde le mauvais élément).
+5. Import de sauvegarde : l'identifiant d'une vente est inséré dans la page sans protection. Un fichier modifié pourrait y glisser du code. À sécuriser.
+6. L'heure d'annulation d'une vente est perdue au rechargement (le nettoyage des données l'oublie).
+7. Les jours sont fixes (Vendredi, Samedi) et choisis à la main : si on oublie de changer de jour, les ventes vont dans le mauvais jour. Proposition : afficher un rappel si le jour choisi ne correspond pas au jour réel.
+→ L'utilisateur peut aussi indiquer les bugs qu'il a vus lui-même.
+
+## Choix techniques et pourquoi
+- **On garde HTML, CSS, JavaScript simples, sans outil** : comme la caisse actuelle, tout marche hors ligne en ouvrant `index.html`.
+- **On découpe le fichier unique en plusieurs fichiers** (structure, design, caisse, roulette) : plus lisible, et la roulette ne risque pas de casser la caisse.
+- **Tirage d'abord, animation ensuite**, avec le générateur de hasard sécurisé du navigateur (`crypto.getRandomValues`).
+- **Une seule liste de 20 cases** pour dessiner la roue, tirer au sort et remplir le tableau des chances.
+- **Roue en SVG**, rotation en CSS (4 à 5 s, ralentissement final), confettis faits main, animations réduites si l'appareil le demande.
+
+## Ouverture sur iPad + Mac (ajouté pendant la construction)
+- `Lancer la caisse.command` (double-clic) démarre `serveur.py` : le site est servi au Mac (http://localhost:8000) et à l'iPad (http://MacBook-Pro-de-Killian.local:8000, même Wi-Fi).
+- Le serveur garde toutes les ventes dans `donnees/caisse.json` (ignoré par git) : le Mac et l'iPad partagent ventes, roulette et cagnotte (lecture toutes les 3 s). Hors connexion, chaque appareil continue seul et renvoie ses ventes plus tard.
+- Sécurité : code de la caisse (6 chiffres) dans `.env` (`CAISSE_CODE`), demandé une fois par l'iPad ; le Mac (localhost) n'en a pas besoin. Le serveur ne montre jamais `.env`, les dossiers cachés, `donnees/`, les `.py`, `.command`, `.md` ; il refuse les envois qui ne sont pas du JSON (protège contre un autre site ouvert dans le navigateur).
+- iPad : icône d'app (déesse) et affichage plein écran via « Sur l'écran d'accueil ».
+
+## Résultats des tests (navigateur, 27/11/2026)
+- Roue : la case sous la flèche correspond toujours au tirage enregistré ; la carte ne dévoile rien pendant la rotation.
+- test.html : chances conformes (écart < 0,2 point) ; 50 parties → 24 à 26 CHF de bénéfice moyen, perte 0,06 à 0,2 %.
+- Bugs corrigés et vérifiés : total à 0 CHF validable, plus d'« Infinity », stock jamais négatif, identifiants vérifiés à l'import, heure d'annulation gardée, clavier de l'iPad qui ne s'ouvre plus tout seul, rappel si le jour choisi ne correspond pas au jour réel.
+- Polices : le point « · » était un symbole bizarre (Ackbar) ou vide (Dustismo) → remplacé par la police système.
+
+## Valider le gain (ajouté le 27/11/2026)
+- Chaque tirage a un statut : « attente », « valide » ou « refuse ». Gaïa, bon et bonbons commencent « en attente » ; perdu et relance sont validés tout seuls.
+- Seuls les gains validés comptent : stock (Gaïa), bons utilisables, coût des bonbons. Un gain refusé reste dans l'historique et le bilan (colonne « Refusés »).
+- « Lancé par erreur » annule le tirage : la partie est rendue.
+- La fenêtre revient si la page est rechargée, ou sur un autre appareil (onglet Roue), tant que personne n'a décidé ; elle se ferme si le gain est décidé ailleurs.
+- Testé : refus, bonbons 2 paquets validés, Gaïa lancée par erreur (partie rendue), rechargement avec gain en attente.
+
+## Version « full local » (construite le 27/11/2026, sans GitHub)
+- Bilan > « Mode sans lien » : rôle de CET appareil (gardé sur l'appareil) : Tout / Roulette seule / Bouteilles + report.
+- Roulette seule : sélecteur de mode caché, carte « À reporter » dans Caisse roulette (depuis le dernier « Marquer comme reporté », par jour, gains validés seulement ; prévient s'il reste des gains à valider).
+- Bouteilles + report : onglet « Report roulette » (parties, cash, Twint, Gaïa, bons, paquets) → enregistrement `kind: "report"`, compté dans statsR (cagnotte, caisse cash/Twint, bilan, Excel), annulable. Avertissement si argent ≠ parties × prix (non bloquant).
+- Bons de 2 CHF : avertissement au lieu de blocage sur l'appareil « Bouteilles + report ».
+- AirDrop : export/import de sauvegarde ; alerte si la roulette importée a aussi été reportée à la main le même jour.
+- Testé : deux appareils non reliés (ouverts par double-clic), report, cagnotte 3,56 CHF juste, import AirDrop + annulation du report en double.
+- Limite : un iPad ne peut pas ouvrir la caisse depuis un dossier de fichiers. Sans le Mac, l'iPad a besoin d'une solution à choisir (voir ci-dessous).
+
+## iPad sans le Mac : options proposées à l'utilisateur
+1. Partage de connexion d'un iPhone : Mac + iPad dessus → version reliée (rien à construire).
+2. Installation locale sécurisée : le Mac crée un certificat, envoyé par AirDrop et approuvé dans les Réglages de l'iPad ; après une première ouverture, la caisse marche sur l'iPad sans Mac ni réseau (mode hors ligne).
+3. Tout sur le Mac (roulette + bouteilles sur le même écran).
+
+## Prochaine action
+L'utilisateur choisit l'option pour l'iPad sans le Mac, et essaie sur le vrai iPad (voir LISEZ-MOI.txt). Ensuite, retours éventuels sur le design ou les règles (une réduction par bouteille, une seule caisse cash pour bouteilles + roulette).

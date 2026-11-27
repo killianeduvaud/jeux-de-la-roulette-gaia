@@ -1,0 +1,13 @@
+.vibe/
+.DS_Store
+
+# Fichier confidentiel (identifiants, clés) : jamais envoyé sur GitHub
+.env
+.env.*
+!.env.example
+
+# Ventes gardées sur le Mac par serveur.py (données de la caisse)
+donnees/
+
+# Réglages locaux de Claude Code (propres à cet ordinateur)
+.claude/

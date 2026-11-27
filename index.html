@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caisse Gaïa</title>
+<!-- Pour l'iPad : « Ajouter à l'écran d'accueil » donne une icône et un affichage plein écran -->
+<meta name="theme-color" content="#FD3400">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Caisse Gaïa">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/svg+xml" href="assets/img/deesse-orange.svg">
+<link rel="apple-touch-icon" href="assets/img/icone-app.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============ EN-TÊTE : logo, mode, jour, onglets ============ -->
+<header class="top">
+  <div class="bar">
+    <div class="brand"><img class="logo" src="assets/img/logo-gaia.svg" alt="Gaïa"><small>Caisse du PO</small></div>
+    <div class="ctrls">
+      <div class="pills" id="modePills" role="group" aria-label="Mode de la caisse">
+        <button id="mBouteilles" type="button" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 8 1.75 12.28a2 2 0 0 0 2 1.72h4.54a2 2 0 0 0 2-1.72L18 8"/><path d="M5 8h14"/><path d="M7 15a6.47 6.47 0 0 1 5 0 6.47 6.47 0 0 0 5 0"/><path d="m12 8 1-6h2"/></svg>Bouteilles</button>
+        <button id="mRoulette" type="button" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M12 2v4"/><path d="m6.8 15-3.5 2"/><path d="m20.7 7-3.5 2"/><path d="M6.8 9 3.3 7"/><path d="m20.7 17-3.5-2"/><path d="m9 22 3-8 3 8"/><path d="M8 22h8"/><path d="M18 18.7a9 9 0 1 0-12 0"/></svg>Roulette</button>
+      </div>
+      <div class="pills" role="group" aria-label="Jour">
+        <button id="dVendredi" type="button" aria-pressed="true">Vendredi</button>
+        <button id="dSamedi" type="button" aria-pressed="false">Samedi</button>
+      </div>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Onglets">
+    <button type="button" role="tab" data-tab="vente" data-mode="bouteilles" aria-selected="true">Vente</button>
+    <button type="button" role="tab" data-tab="report" data-mode="bouteilles" data-role="bouteilles" aria-selected="false" hidden>Report roulette</button>
+    <button type="button" role="tab" data-tab="roue" data-mode="roulette" aria-selected="false" hidden>Roue</button>
+    <button type="button" role="tab" data-tab="caisseR" data-mode="roulette" aria-selected="false" hidden>Caisse roulette</button>
+    <button type="button" role="tab" data-tab="histo" aria-selected="false">Historique</button>
+    <button type="button" role="tab" data-tab="bilan" aria-selected="false">Bilan</button>
+  </div>
+</header>
+
+<main>
+  <p class="sync"><span class="dot off" id="syncDot"></span><span id="syncTxt">Sauvegardé sur cet appareil</span></p>
+  <div class="codebox hidden" id="codeBox">
+    <label for="codeInp">Code de la caisse</label>
+    <input class="inp sm num" id="codeInp" type="text" inputmode="numeric" autocomplete="off" placeholder="000000">
+    <button class="btn fill" id="codeOk" type="button">Connecter au Mac</button>
+  </div>
+  <div class="warn-day hidden" id="dayWarn" role="status"><span id="dayWarnTxt"></span><button class="mini" id="dayWarnBtn" type="button"></button></div>
+
+  <!-- ============ VENTE DE BOUTEILLES ============ -->
+  <div id="vVenteWrap">
+  <div class="last empty" id="last"><div class="t">Dernière vente</div><div class="s">Aucune vente pour l'instant.</div></div>
+  <section id="vVente" class="grid two">
+    <div class="card">
+      <h2>Nouvelle vente</h2>
+
+      <div class="field">
+        <span class="lbl">Bouteilles</span>
+        <div class="step">
+          <button class="sq" id="qMinus" type="button" aria-label="Une bouteille de moins">−</button>
+          <div class="val num" id="qty" aria-live="polite">1</div>
+          <button class="sq" id="qPlus" type="button" aria-label="Une bouteille de plus">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Coupons utilisés (−<span id="cpnVal">1.00</span> CHF chacun)</span>
+        <div class="step">
+          <button class="sq" id="cMinus" type="button" aria-label="Un coupon de moins">−</button>
+          <div class="val num" id="cpn" aria-live="polite">0</div>
+          <button class="sq" id="cPlus" type="button" aria-label="Un coupon de plus">+</button>
+        </div>
+        <p class="hint" id="cpnHint"></p>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Bons gagnés à la roue (−<span id="bonVal">2.00</span> CHF chacun)</span>
+        <div class="step">
+          <button class="sq" id="bMinus" type="button" aria-label="Un bon de moins">−</button>
+          <div class="val num" id="bon" aria-live="polite">0</div>
+          <button class="sq" id="bPlus" type="button" aria-label="Un bon de plus">+</button>
+        </div>
+        <p class="hint" id="bonHint"></p>
+      </div>
+
+      <div class="total">
+        <div class="lbl" style="margin:0">Total à payer</div>
+        <div class="big num" id="total">4.00 CHF</div>
+        <div class="sub" id="totalSub"></div>
+      </div>
+
+      <div class="field">
+        <span class="lbl">Paiement</span>
+        <div class="seg">
+          <button type="button" id="payCash" aria-pressed="true">Cash</button>
+          <button type="button" id="payTwint" aria-pressed="false">Twint</button>
+        </div>
+      </div>
+
+      <div id="cashBox">
+        <label class="lbl" for="given">Montant donné par le client (CHF)</label>
+        <input class="inp num" id="given" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.00">
+        <div class="chips" style="margin-top:10px" id="quick"></div>
+        <div class="change" id="change" aria-live="polite"><div class="t" id="chT">Tapez le montant donné</div><div class="v num" id="chV">–</div></div>
+      </div>
+
+      <button class="go" id="okBtn" type="button">Valider la vente</button>
+      <p class="hint center" id="okHint"></p>
+    </div>
+
+    <div class="stack">
+      <div class="card">
+        <h2><span id="sumDay">Vendredi</span> en direct</h2>
+        <div class="tiles">
+          <div class="tile"><div class="k">Bouteilles vendues</div><div class="n num" id="tB">0</div></div>
+          <div class="tile"><div class="k">Argent des bouteilles</div><div class="n num" id="tM">0.00</div></div>
+          <div class="tile"><div class="k">Cash qui doit être en caisse</div><div class="n num" id="tC">–</div></div>
+          <div class="tile"><div class="k">Twint reçu (tout)</div><div class="n num" id="tT">0.00</div></div>
+          <div class="tile"><div class="k">Bouteilles restantes</div><div class="n num" id="tL">0</div></div>
+          <div class="tile"><div class="k">Coupons restants</div><div class="n num" id="tK">0</div></div>
+          <div class="tile"><div class="k">Bons roulette à utiliser</div><div class="n num" id="tBon">0</div></div>
+          <div class="tile"><div class="k">Gaïa offertes par la roue</div><div class="n num" id="tG">0</div></div>
+        </div>
+        <p class="hint">« Cash qui doit être en caisse » = fond de caisse + cash des bouteilles + cash de la roulette (le fond se règle dans Bilan). « Twint reçu » compte aussi la roulette.</p>
+      </div>
+    </div>
+  </section>
+  </div>
+
+  <!-- ============ REPORT DE LA ROULETTE (mode sans lien, appareil des bouteilles) ============ -->
+  <section id="vReport" class="hidden">
+    <div class="grid two">
+      <div class="card">
+        <h2>Reporter la roulette · <span id="rpDay">Vendredi</span></h2>
+        <p class="hint" style="margin:0 0 8px">La roulette tourne sur un autre appareil, non relié. Recopiez ici les chiffres de sa carte « À reporter ».</p>
+        <div class="kv"><label class="l" for="rpParties">Parties vendues</label><input class="inp sm num" id="rpParties" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+        <div class="kv"><label class="l" for="rpCash">Argent reçu en cash (CHF)</label><input class="inp sm num" id="rpCash" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+        <div class="kv"><label class="l" for="rpTwint">Argent reçu par Twint (CHF)</label><input class="inp sm num" id="rpTwint" inputmode="decimal" autocomplete="off" placeholder="0.00"></div>
+        <div class="kv"><label class="l" for="rpGaia">Gaïa offertes</label><input class="inp sm num" id="rpGaia" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+        <div class="kv"><label class="l" for="rpBons">Bons de <span id="rpBonVal">2</span> CHF donnés</label><input class="inp sm num" id="rpBons" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+        <div class="kv"><label class="l" for="rpPacks">Paquets de bonbons</label><input class="inp sm num" id="rpPacks" inputmode="numeric" autocomplete="off" placeholder="0"></div>
+        <p class="hint" id="rpHint"></p>
+        <button class="go" id="rpOk" type="button">Ajouter ce report</button>
+      </div>
+      <div class="stack">
+        <div class="card">
+          <h2>Reports du jour</h2>
+          <ul class="draws reports" id="rpList"></ul>
+          <p class="hint" id="rpTotal"></p>
+          <p class="hint">Les reports comptent dans la cagnotte, la caisse du jour et le Bilan. Un report erroné : « Annuler », puis refaites-le.</p>
+        </div>
+        <div class="card">
+          <h2>Ou par AirDrop</h2>
+          <p class="hint" style="margin:0">Le soir, sur l'appareil de la roulette : Bilan &gt; « Exporter une sauvegarde », envoyez le fichier par AirDrop, puis ici : Bilan &gt; « Importer une sauvegarde ». Tout le détail arrive automatiquement. Dans ce cas, ne faites pas de report manuel pour ce jour-là (sinon la roulette compte deux fois).</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROUE ============ -->
+  <section id="vRoue" class="hidden">
+    <div class="grid roue">
+      <div class="card wheel-card">
+        <p class="tagline">Tente ta chance !</p>
+        <div class="wheel" id="wheel">
+          <svg class="w-rim" id="wRim" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
+          <div class="w-rotor" id="rotor"><svg id="wFaces" viewBox="-100 -100 200 200" role="img" aria-label="Roue de 20 cases : 1 Gaïa, 2 bons, 3 bonbons, 2 relances, 12 perdu"></svg></div>
+          <div class="w-hub"><img src="assets/img/deesse-orange.svg" alt=""></div>
+          <div class="w-pointer" aria-hidden="true"><svg viewBox="0 0 36 44"><path d="M4 4 Q18 -2 32 4 L18 41 Z" fill="#2B140B" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+        </div>
+        <p class="credits" id="credits" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg><span>Aucune partie à jouer</span></p>
+        <button class="go big" id="spinBtn" type="button">Lancer la roue</button>
+        <p class="hint center hidden" id="spinHelp">Les parties se vendent dans l'onglet Caisse roulette. <button class="mini" id="goCaisseR" type="button">Aller à la caisse roulette</button></p>
+      </div>
+      <div class="stack">
+        <div class="result empty" id="rLast" aria-live="polite"><div class="t">Dernier tirage</div><div class="s">Aucun tirage pour l'instant. Bonne chance !</div></div>
+        <div class="card">
+          <h2>Les chances, en vrai</h2>
+          <div class="scroll"><table class="proba">
+            <thead><tr><th>Lot</th><th>Cases</th><th>Chance</th></tr></thead>
+            <tbody id="pBody"></tbody>
+          </table></div>
+          <p class="hint">La roue a 20 cases de même taille. L'ordinateur tire une case au hasard, puis la roue s'arrête dessus. Ce tableau est calculé à partir de la roue elle-même.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CAISSE ROULETTE ============ -->
+  <section id="vCaisseR" class="hidden">
+    <div class="grid two">
+      <div class="card">
+        <h2>Vendre des parties</h2>
+        <div class="field">
+          <span class="lbl">Parties (<span id="rPrix">1.00</span> CHF chacune)</span>
+          <div class="step">
+            <button class="sq" id="rqMinus" type="button" aria-label="Une partie de moins">−</button>
+            <div class="val num" id="rqty" aria-live="polite">1</div>
+            <button class="sq" id="rqPlus" type="button" aria-label="Une partie de plus">+</button>
+          </div>
+        </div>
+        <div class="total">
+          <div class="lbl" style="margin:0">Total à payer</div>
+          <div class="big num" id="rTotal">1.00 CHF</div>
+          <div class="sub" id="rTotalSub"></div>
+        </div>
+        <div class="field">
+          <span class="lbl">Paiement</span>
+          <div class="seg">
+            <button type="button" id="rPayCash" aria-pressed="true">Cash</button>
+            <button type="button" id="rPayTwint" aria-pressed="false">Twint</button>
+          </div>
+        </div>
+        <div id="rCashBox">
+          <label class="lbl" for="rGiven">Montant donné par le client (CHF)</label>
+          <input class="inp num" id="rGiven" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="0.00">
+          <div class="chips" style="margin-top:10px" id="rQuick"></div>
+          <div class="change" id="rChange" aria-live="polite"><div class="t" id="rChT">Tapez le montant donné</div><div class="v num" id="rChV">–</div></div>
+        </div>
+        <button class="go" id="rOkBtn" type="button">Encaisser et ajouter 1 partie</button>
+        <p class="hint center">Les parties payées s'ajoutent au compteur de l'écran Roue.</p>
+      </div>
+
+      <div class="stack">
+        <div class="card report-card hidden" id="cardReport">
+          <h2>À reporter</h2>
+          <p class="hint" style="margin:0 0 6px" id="arDepuis"></p>
+          <div id="arLignes"></div>
+          <p class="hint bad" id="arAttente"></p>
+          <p class="hint">À recopier dans l'onglet « Report roulette » de l'appareil des bouteilles, puis :</p>
+          <button class="btn fill" id="arOk" type="button" style="width:100%;margin-top:8px">Marquer comme reporté</button>
+        </div>
+        <div class="card">
+          <h2>Roulette · <span id="rSumDay">Vendredi</span> en direct</h2>
+          <div class="tiles">
+            <div class="tile"><div class="k">Parties vendues</div><div class="n num" id="rtParties">0</div></div>
+            <div class="tile"><div class="k">Argent encaissé</div><div class="n num" id="rtArgent">0.00 CHF</div></div>
+            <div class="tile"><div class="k">Parties à jouer</div><div class="n num" id="rtCredits">0</div></div>
+            <div class="tile"><div class="k">Tirages</div><div class="n num" id="rtTirages">0</div><div class="s" id="rtTiragesS"></div></div>
+            <div class="tile"><div class="k">Gaïa offertes</div><div class="n num" id="rtGaia">0</div><div class="s">sorties du stock de bouteilles</div></div>
+            <div class="tile"><div class="k">Bons donnés</div><div class="n num" id="rtBons">0</div><div class="s" id="rtBonsS"></div></div>
+            <div class="tile"><div class="k">Paquets de bonbons</div><div class="n num" id="rtPacks">0</div><div class="s" id="rtPacksS"></div></div>
+            <div class="tile"><div class="k">Relances gratuites</div><div class="n num" id="rtRelances">0</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Cagnotte totale</h2>
+          <div id="cagR"></div>
+        </div>
+        <div class="card">
+          <h2>Derniers tirages</h2>
+          <ul class="draws" id="rDraws"></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTORIQUE ============ -->
+  <section id="vHisto" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0" id="hTitle">Historique</h2>
+        <label class="row" style="font-size:14px;gap:6px"><input type="checkbox" id="hAll"> Les deux jours</label>
+      </div>
+      <div class="scroll" id="hBottles"><table>
+        <thead><tr><th>N°</th><th>Heure</th><th>Bout.</th><th>Coupons</th><th>Bons</th><th>Paiement</th><th>Total</th><th>Donné</th><th>Rendu</th><th></th></tr></thead>
+        <tbody id="hBody"></tbody>
+      </table></div>
+      <div class="scroll hidden" id="hRoul"><table>
+        <thead><tr><th>N°</th><th>Heure</th><th>Type</th><th>Détail</th><th>Paiement</th><th>Total</th><th>Donné</th><th>Rendu</th><th></th></tr></thead>
+        <tbody id="hRBody"></tbody>
+      </table></div>
+      <p class="hint" id="hNote"></p>
+    </div>
+  </section>
+
+  <!-- ============ BILAN ============ -->
+  <section id="vBilan" class="hidden">
+    <div class="grid">
+      <div class="card">
+        <h2>Cagnotte totale</h2>
+        <div id="cagB"></div>
+      </div>
+
+      <div class="card">
+        <h2>Ventes de bouteilles</h2>
+        <div class="scroll"><table>
+          <thead><tr><th></th><th>Ventes</th><th>Bouteilles</th><th>Coupons</th><th>Bons roulette</th><th>Encaissé</th><th>dont Twint</th><th>dont Cash</th></tr></thead>
+          <tbody id="bBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="card">
+        <h2>Roulette</h2>
+        <div class="scroll"><table>
+          <thead><tr><th></th><th>Parties</th><th>Encaissé</th><th>dont Twint</th><th>dont Cash</th><th>Tirages</th><th>Refusés</th><th>Gaïa</th><th>Bons</th><th>Paquets</th><th>Coût bonbons</th></tr></thead>
+          <tbody id="bRBody"></tbody>
+        </table></div>
+      </div>
+
+      <div class="grid two" id="caisses"></div>
+
+      <div class="card">
+        <h2>Rentabilité</h2>
+        <div class="row" style="justify-content:space-between"><span class="lbl" style="margin:0">Cagnotte totale / coûts à couvrir</span><span class="num" style="font-weight:800" id="rProgTxt"></span></div>
+        <div class="prog"><i id="rBar"></i></div>
+        <div class="row" style="margin:12px 0 4px">
+          <span class="pill" id="rStatus">–</span>
+          <span class="hint" style="margin:0" id="rNeed"></span>
+        </div>
+        <div class="res" id="rRes">–</div>
+        <div class="kv"><span class="l">Bouteilles vendues / seuil de rentabilité</span><span class="r num" id="rSold">–</span></div>
+        <div class="kv"><span class="l">Gaïa offertes par la roue</span><span class="r num" id="rGaia">–</span></div>
+        <div class="kv"><span class="l">Bouteilles pas encore sorties (sur <span id="rProd">308</span>)</span><span class="r num" id="rLeft">–</span></div>
+        <div class="kv"><span class="l">Coupons restants (sur <span id="rCT">20</span>)</span><span class="r num" id="rCoup">–</span></div>
+        <div class="kv"><span class="l">Bons roulette : gagnés / utilisés</span><span class="r num" id="rBons">–</span></div>
+      </div>
+
+      <div class="card">
+        <h2>Mode sans lien</h2>
+        <p class="hint" style="margin:0 0 10px">Si le Mac et l'iPad ne peuvent pas être reliés, chaque appareil garde ses propres ventes. Choisissez le rôle de <strong>cet</strong> appareil :</p>
+        <div class="roles" role="group" aria-label="Rôle de cet appareil">
+          <button type="button" data-role-btn="tout" aria-pressed="true"><strong>Tout</strong><span>Normal, ou appareils reliés</span></button>
+          <button type="button" data-role-btn="roulette" aria-pressed="false"><strong>Roulette seule</strong><span>Affiche les chiffres « À reporter »</span></button>
+          <button type="button" data-role-btn="bouteilles" aria-pressed="false"><strong>Bouteilles + report</strong><span>Ajoute l'onglet « Report roulette »</span></button>
+        </div>
+        <p class="hint">Ce choix ne concerne que cet appareil. Quand les appareils sont reliés, laissez « Tout » sur les deux.</p>
+      </div>
+
+      <div class="card">
+        <h2>Réglages</h2>
+        <div class="kv"><label class="l" for="sPrice">Prix d'une bouteille (CHF)</label><input class="inp sm num" id="sPrice" inputmode="decimal" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sCoupon">Réduction par coupon (CHF)</label><input class="inp sm num" id="sCoupon" inputmode="decimal" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sCT">Nombre de coupons au total</label><input class="inp sm num" id="sCT" inputmode="numeric" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sProd">Bouteilles produites</label><input class="inp sm num" id="sProd" inputmode="numeric" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sBE">Seuil de rentabilité (bouteilles)</label><input class="inp sm num" id="sBE" inputmode="numeric" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sCost">Coûts totaux à couvrir (CHF)</label><input class="inp sm num" id="sCost" inputmode="decimal" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sPartie">Prix d'une partie de roue (CHF)</label><input class="inp sm num" id="sPartie" inputmode="decimal" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sBon">Valeur d'un bon gagné à la roue (CHF)</label><input class="inp sm num" id="sBon" inputmode="decimal" autocomplete="off"></div>
+        <div class="kv"><label class="l" for="sBonbon">Prix d'un paquet de bonbons (CHF)</label><input class="inp sm num" id="sBonbon" inputmode="decimal" autocomplete="off"></div>
+        <p class="hint">Coûts : hypothèse de départ = 145 bouteilles × 4 CHF = 580 CHF. À remplacer par le coût réel si vous le connaissez. Changer un prix ne modifie pas les ventes déjà enregistrées. Les chances de la roue se changent dans le fichier js/lots.js.</p>
+      </div>
+
+      <div class="card">
+        <h2>Pour le prof</h2>
+        <div class="row">
+          <button class="btn fill" id="xlsBtn" type="button">Télécharger en Excel</button>
+          <button class="btn" id="copyBtn" type="button">Copier pour coller dans Excel</button>
+        </div>
+        <p class="hint">Le fichier Excel contient toutes les ventes de bouteilles, toute la roulette (même ce qui a été annulé, marqué comme tel) et le bilan.</p>
+        <div class="kv" style="margin-top:12px"><span class="l">Sauvegarde : garder une copie ou réunir plusieurs appareils</span></div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="bkBtn" type="button">Exporter une sauvegarde</button>
+          <button class="btn" id="impBtn" type="button">Importer une sauvegarde</button>
+          <input type="file" id="impFile" accept=".json,application/json" class="hidden">
+        </div>
+        <p class="hint">L'import ajoute les ventes d'un autre appareil sans créer de doublons.</p>
+        <textarea id="copyArea" class="hidden" readonly aria-label="Données à copier"></textarea>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="foot"><img src="assets/img/logo-gaia-orange.svg" alt="Gaïa Natural Energy Drink"></footer>
+
+<!-- ============ ÉCRAN DU GROS LOT ============ -->
+<div class="win hidden" id="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+  <div class="win-in">
+    <img class="win-deesse" src="assets/img/deesse-blanche.svg" alt="">
+    <h2 id="winTitle">GAGNÉ !</h2>
+    <p class="win-lot">Une Gaïa offerte</p>
+    <div class="win-card">
+      <p class="win-msg">Montre cet écran au stand pour recevoir ta bouteille.</p>
+      <p class="hint" id="winInfo"></p>
+      <button class="go" id="winOk" type="button" data-gain="valide">Bouteille remise · valider</button>
+      <div class="gain-autres">
+        <button class="btn" type="button" data-gain="refuse">Le client refuse le gain</button>
+        <button class="lien" type="button" data-gain="erreur">Lancé par erreur : rendre la partie</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VALIDER UN GAIN (bon, bonbons) ============ -->
+<div class="modal hidden" id="gain" role="dialog" aria-modal="true" aria-labelledby="gainTitre">
+  <div class="modal-card">
+    <div class="modal-top" id="gainTop"><span id="gainIcone"></span><p class="t">Gain à valider · <span id="gainInfo"></span></p></div>
+    <div class="modal-in">
+      <h2 id="gainTitre"></h2>
+      <p class="modal-txt" id="gainTexte"></p>
+      <div class="packs-choix hidden" id="gainPacks" role="group" aria-label="Paquets de bonbons donnés">
+        <button type="button" data-packs="1" aria-pressed="true">1 paquet</button>
+        <button type="button" data-packs="2" aria-pressed="false">2 paquets</button>
+      </div>
+      <button class="go" id="gainOk" type="button" data-gain="valide">Valider le gain</button>
+      <div class="gain-autres">
+        <button class="btn" type="button" data-gain="refuse">Le client refuse le gain</button>
+        <button class="lien" type="button" data-gain="erreur">Lancé par erreur : rendre la partie</button>
+      </div>
+    </div>
+  </div>
+</div>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="toast hidden" id="toast" role="status"></div>
+
+<script src="assets/xlsx.full.min.js"></script>
+<script src="js/lots.js"></script>
+<script src="js/caisse.js"></script>
+<script src="js/roulette.js"></script>
+<script>init();</script>
+</body>
+</html>

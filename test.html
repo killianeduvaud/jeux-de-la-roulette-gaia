@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vérification de la roue Gaïa</title>
+<link rel="icon" type="image/svg+xml" href="assets/img/deesse-orange.svg">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* Page de contrôle : elle simule des milliers de tirages avec le VRAI code de la roue (js/lots.js) */
+  main { max-width: 860px; }
+  h1 { font-family: var(--display); font-weight: 400; color: var(--orange-d); font-size: 32px; margin: 8px 0 4px; }
+  .intro { color: var(--muted); margin: 0 0 16px; }
+  .verdict { font-family: var(--display); font-size: 24px; margin: 12px 0 0; }
+  .verdict.ok { color: var(--ok); } .verdict.bad { color: var(--warn); }
+  td.ok { color: var(--ok); font-weight: 800; } td.bad { color: var(--warn); font-weight: 800; }
+  .card { margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Vérification de la roue</h1>
+  <p class="intro">Cette page utilise exactement le même code que la caisse (fichier js/lots.js) pour simuler des tirages, puis compare le résultat aux chances affichées. Rechargez la page pour refaire le test.</p>
+
+  <div class="card">
+    <h2>1. Les chances sont-elles vraies ? (100 000 tirages)</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Lot</th><th>Chance affichée</th><th>Obtenu</th><th>Écart</th><th>Résultat</th></tr></thead>
+      <tbody id="t1"></tbody>
+    </table></div>
+    <p class="verdict" id="v1"></p>
+    <p class="hint">Avec 100 000 tirages, le hasard donne normalement moins de 0,5 point d'écart.</p>
+  </div>
+
+  <div class="card">
+    <h2>2. Chaque case a-t-elle la même chance ?</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Case</th><th>Lot</th><th>Obtenu (attendu 5 %)</th></tr></thead>
+      <tbody id="t2"></tbody>
+    </table></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Combien rapportent 50 parties ? (10 000 simulations)</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Bonbons</th><th>Bénéfice moyen</th><th>Malchanceux (1 fois sur 20)</th><th>Chanceux (1 fois sur 20)</th><th>Risque de perte</th></tr></thead>
+      <tbody id="t3"></tbody>
+    </table></div>
+    <p class="hint">Calcul large : une Gaïa offerte compte 4 CHF, un bon 2 CHF, un paquet de bonbons 0,219 CHF. Une relance rejoue sans payer.</p>
+  </div>
+</main>
+
+<script src="js/lots.js"></script>
+<script>
+"use strict";
+const fmt = x => x.toFixed(2).replace(".", ",");
+
+// 1. Fréquence de chaque lot
+const N = 100000, parLot = {}, parCase = new Array(CASES.length).fill(0);
+for (let i = 0; i < N; i++) { const c = tirerCase(); parCase[c]++; parLot[CASES[c]] = (parLot[CASES[c]] || 0) + 1; }
+let toutBon = true;
+document.getElementById("t1").innerHTML = chancesParLot().map(l => {
+  const obtenu = (parLot[l.lot] || 0) / N * 100, ecart = Math.abs(obtenu - l.pourcent), ok = ecart < 0.5;
+  if (!ok) toutBon = false;
+  return `<tr><td>${LOTS[l.lot].nom}</td><td class="num">${fmt(l.pourcent)} %</td><td class="num">${fmt(obtenu)} %</td><td class="num">${fmt(ecart)}</td><td class="${ok ? "ok" : "bad"}">${ok ? "✔ conforme" : "✘ à vérifier"}</td></tr>`;
+}).join("");
+const v1 = document.getElementById("v1");
+v1.className = "verdict " + (toutBon ? "ok" : "bad");
+v1.textContent = toutBon ? "✔ Les chances affichées sont respectées." : "✘ Écart inhabituel : rechargez la page pour refaire le test.";
+
+// 2. Fréquence de chaque case
+document.getElementById("t2").innerHTML = parCase.map((n, i) => `<tr><td>${i + 1}</td><td>${LOTS[CASES[i]].nom}</td><td class="num">${fmt(n / N * 100)} %</td></tr>`).join("");
+
+// 3. Simulation financière de 50 parties payées
+const COUT = { gaia: 4, bon: 2, bonbons: 0.219, relance: 0, perdu: 0 };
+function simuler(paquets) {
+  const resultats = [];
+  for (let s = 0; s < 10000; s++) {
+    let cout = 0;
+    for (let p = 0; p < 50; p++) {
+      let lot;
+      do { lot = CASES[tirerCase()]; } while (lot === "relance");   // une relance rejoue gratuitement
+      cout += lot === "bonbons" ? COUT.bonbons * paquets : COUT[lot];
+    }
+    resultats.push(50 - cout);
+  }
+  resultats.sort((a, b) => a - b);
+  const moyenne = resultats.reduce((a, b) => a + b, 0) / resultats.length;
+  const perte = resultats.filter(r => r < 0).length / resultats.length * 100;
+  return { moyenne, p5: resultats[Math.floor(resultats.length * 0.05)], p95: resultats[Math.floor(resultats.length * 0.95)], perte };
+}
+document.getElementById("t3").innerHTML = [1, 2].map(p => {
+  const r = simuler(p);
+  return `<tr><td>${p} paquet${p > 1 ? "s" : ""}</td><td class="num">${fmt(r.moyenne)} CHF</td><td class="num">${fmt(r.p5)} CHF</td><td class="num">${fmt(r.p95)} CHF</td><td class="num">${fmt(r.perte)} %</td></tr>`;
+}).join("");
+</script>
+</body>
+</html>

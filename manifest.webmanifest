@@ -1,0 +1,12 @@
+{
+  "name": "Caisse Gaïa",
+  "short_name": "Caisse Gaïa",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFF7F1",
+  "theme_color": "#FD3400",
+  "icons": [
+    { "src": "assets/img/icone-app.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "assets/img/icone-app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

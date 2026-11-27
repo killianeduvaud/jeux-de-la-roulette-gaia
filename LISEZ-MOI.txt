@@ -1,0 +1,87 @@
+CAISSE GAÏA + ROULETTE — mode d'emploi
+======================================
+
+LANCER LA CAISSE (Mac + iPad)
+1. Sur le Mac : double-cliquez sur « Lancer la caisse.command ».
+   - La première fois, si macOS refuse de l'ouvrir : clic droit > Ouvrir > Ouvrir.
+   - Si macOS demande « Accepter les connexions entrantes ? » : Autoriser
+     (c'est ce qui permet à l'iPad de se connecter).
+   - Une fenêtre du Terminal s'ouvre : elle affiche l'adresse pour l'iPad et le code
+     de la caisse. La caisse s'ouvre aussi toute seule dans le navigateur du Mac.
+   - LAISSEZ CETTE FENÊTRE OUVERTE pendant toute la vente (le Mac ne se met pas en veille
+     tant qu'elle est ouverte, mais ne fermez pas le capot).
+2. Sur l'iPad (connecté au MÊME Wi-Fi que le Mac) : ouvrez Safari et tapez l'adresse
+   affichée sur le Mac, par exemple :   http://MacBook-Pro-de-Killian.local:8000
+3. L'iPad demande le code de la caisse une seule fois : tapez celui affiché sur le Mac.
+   Le point devient vert : « Partagé avec le Mac ».
+4. Conseillé : dans Safari sur l'iPad, bouton Partager > « Sur l'écran d'accueil ».
+   La caisse devient une app plein écran avec l'icône de la déesse.
+   Ensuite, ouvrez TOUJOURS la caisse depuis cette icône (Safari et l'icône ne partagent
+   pas leur mémoire).
+
+Le Mac et l'iPad voient alors les mêmes ventes, la même roulette et la même cagnotte.
+Toutes les ventes sont aussi gardées sur le Mac, dans le dossier « donnees ».
+
+SI LE WI-FI NE RELIE PAS LES APPAREILS
+- Astuce : activez le partage de connexion d'un iPhone et connectez le Mac et l'iPad dessus.
+  Ils sont alors sur le même réseau et le lien marche.
+- Si le Mac est éteint ou le Wi-Fi coupé pendant la vente, l'iPad continue tout seul
+  et envoie ses ventes au Mac dès qu'il le retrouve.
+
+VERSION SANS LIEN (« full local »)
+- Sur un ordinateur, double-cliquez sur index.html : la caisse marche sans internet ni serveur,
+  avec les ventes gardées sur cet ordinateur.
+- Un iPad ne peut PAS ouvrir la caisse depuis un simple dossier de fichiers (il faut le Mac
+  et « Lancer la caisse », ou une installation à part).
+- Deux appareils non reliés : dans Bilan > « Mode sans lien », choisissez le rôle de chacun.
+  · « Roulette seule » : l'onglet Caisse roulette affiche une carte « À reporter »
+    (parties, argent cash et Twint, Gaïa, bons, paquets de bonbons depuis le dernier report).
+  · « Bouteilles + report » : un onglet « Report roulette » permet de recopier ces chiffres.
+    Ils comptent dans la cagnotte, la caisse du jour et le Bilan.
+  · Après avoir recopié : « Marquer comme reporté » sur l'appareil de la roulette
+    (la carte repart de zéro).
+  · Sur l'appareil des bouteilles, un bon de 2 CHF est accepté avec un simple avertissement
+    (il ne voit pas la roue).
+- Ou par AirDrop : le soir, Bilan > « Exporter une sauvegarde » sur l'appareil de la roulette,
+  AirDrop vers l'autre, puis Bilan > « Importer une sauvegarde ». Tout le détail arrive.
+  Dans ce cas, ne faites pas de report manuel pour ce jour-là (sinon la roulette compte deux fois ;
+  la caisse prévient si ça arrive).
+- Quand les appareils sont reliés, laissez « Tout » sur les deux.
+
+UTILISER LA CAISSE
+- En haut : « Bouteilles » ou « Roulette », et le jour (Vendredi / Samedi).
+- Mode Bouteilles : onglet Vente, comme avant. Nouveau : le compteur « Bons gagnés à la roue »
+  (2 CHF de moins par bon). Une réduction par bouteille (coupon OU bon).
+- Mode Roulette :
+  · Caisse roulette : vendre des parties (1 CHF), cash ou Twint. Les parties s'ajoutent
+    au compteur de la roue.
+  · Roue : « Lancer la roue ». Gros lot = écran de fête avec confettis. Relance gratuite :
+    la partie est rendue.
+  · Après un gain (Gaïa, bon, bonbons), une fenêtre demande au stand de décider :
+    « valider » (le gain compte : stock, bon utilisable, coût des bonbons),
+    « le client refuse » (la partie est jouée, rien n'est compté),
+    « lancé par erreur » (le tirage est annulé, la partie est rendue).
+    Pour les bonbons, choisissez 1 ou 2 paquets avant de valider.
+- Historique et Bilan : communs aux deux modes. Le Bilan montre la cagnotte totale
+  (bouteilles + roulette − bonbons), la caisse du jour et la rentabilité.
+- Une Gaïa gagnée à la roue sort du stock de bouteilles.
+
+LE SOIR (vendredi et samedi)
+- Bilan > « Exporter une sauvegarde » (copie de secours).
+- Pour le prof : Bilan > « Télécharger en Excel » — à faire de préférence sur le Mac.
+
+CHANCES DE LA ROUE (20 cases identiques)
+- Gaïa 1 case (5 %), Bon de 2 CHF 2 cases (10 %), Bonbons 3 cases (15 %),
+  Relance 2 cases (10 %), Perdu 12 cases (60 %).
+- Pour les changer : fichier js/lots.js (liste CASES). Le tableau des chances suit tout seul.
+- Vérification : ouvrez test.html (100 000 tirages simulés avec le vrai code de la roue).
+
+FICHIERS
+- index.html : la page · css/style.css : le design · js/caisse.js : la caisse et les totaux
+- js/roulette.js : la roue · js/lots.js : les lots et leurs chances
+- serveur.py + « Lancer la caisse.command » : le serveur local pour l'iPad
+- .env : le code de la caisse (CAISSE_CODE). Confidentiel : jamais envoyé sur GitHub.
+- assets : logos, polices Gaïa, texture pêche, module Excel. Gardez-le à côté de index.html.
+
+Réglages (prix 4 CHF, coupon 1 CHF, partie 1 CHF, bon 2 CHF, bonbons 0.219 CHF…) :
+onglet Bilan > Réglages.
