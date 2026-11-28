@@ -21,9 +21,11 @@ const LOTS = {
 // Les 20 cases de la roue, dans l'ordre, en partant du haut et dans le sens
 // des aiguilles d'une montre. Chaque case a exactement 1 chance sur 20.
 // Gaïa 1 case (5 %) · Bon 2 cases (10 %) · Bonbons 3 cases (15 %)
-// Relance 2 cases (10 %) · Perdu 12 cases (60 %)
+// Relance 3 cases (15 %) · Perdu 11 cases (55 %)
+// Sur la roue, les cases « perdu » côte à côte sont dessinées en un seul bloc
+// (plus lisible), mais chacune compte toujours pour 1 chance sur 20.
 const CASES = [
-  "gaia",  "perdu", "bonbons", "perdu", "perdu",
+  "gaia",  "relance", "bonbons", "perdu", "perdu",
   "bon",   "perdu", "relance", "perdu", "bonbons",
   "perdu", "perdu", "bon",     "perdu", "relance",
   "perdu", "bonbons", "perdu", "perdu", "perdu"

@@ -32,18 +32,34 @@ function dessinerRoue() {
   const NS = "http://www.w3.org/2000/svg", N = CASES.length, pas = 360 / N, R = 98;
   const point = (angle, r) => [+(r * Math.sin(angle * Math.PI / 180)).toFixed(2), +(-r * Math.cos(angle * Math.PI / 180)).toFixed(2)];
   const faces = $("wFaces"); faces.textContent = "";
+  // Description pour les lecteurs d'écran, calculée depuis les cases
+  faces.setAttribute("aria-label", `Roue de ${N} cases : ` + chancesParLot().map(l => `${l.cases} ${lotNom(l.lot)}`).join(", "));
+  // 1. On regroupe en blocs les cases « perdu » qui se suivent (la roue fait le tour :
+  //    la dernière case touche la première). Les autres lots restent case par case.
+  const meme = (i, j) => CASES[i] === "perdu" && CASES[j] === "perdu";
+  let depart = 0;
+  while (depart < N && meme((depart - 1 + N) % N, depart)) depart++;   // début d'un bloc
+  if (depart === N) depart = 0;                                         // (roue entièrement « perdu »)
+  const blocs = [];
+  for (let n = 0; n < N; n++) {
+    const i = (depart + n) % N, dernier = blocs[blocs.length - 1];
+    if (dernier && n > 0 && meme((i - 1 + N) % N, i)) dernier.taille++;
+    else blocs.push({ debut: i, taille: 1, lot: CASES[i] });
+  }
+  // 2. On dessine chaque bloc : une part de la roue, avec une seule icône en son milieu
   let perdus = 0;
-  CASES.forEach((k, i) => {
-    const lot = LOTS[k], a = i * pas;
-    const [x1, y1] = point(a - pas / 2, R), [x2, y2] = point(a + pas / 2, R);
+  blocs.forEach(bl => {
+    const lot = LOTS[bl.lot];
+    const a1 = bl.debut * pas - pas / 2, a2 = a1 + bl.taille * pas, milieu = (a1 + a2) / 2;
+    const [x1, y1] = point(a1, R), [x2, y2] = point(a2, R);
     const p = document.createElementNS(NS, "path");
-    p.setAttribute("d", `M0 0L${x1} ${y1}A${R} ${R} 0 0 1 ${x2} ${y2}Z`);
+    p.setAttribute("d", `M0 0L${x1} ${y1}A${R} ${R} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2} ${y2}Z`);
     p.setAttribute("fill", Array.isArray(lot.couleur) ? lot.couleur[perdus++ % lot.couleur.length] : lot.couleur);
     p.setAttribute("stroke", "#FFFFFF"); p.setAttribute("stroke-width", "1.2");
     faces.appendChild(p);
-    // Icône au milieu de la case, tournée avec elle (droite quand la case arrive en haut)
+    // Icône au milieu du bloc, tournée avec lui (droite quand le bloc arrive en haut)
     const g = document.createElementNS(NS, "g");
-    g.setAttribute("transform", `rotate(${a}) translate(0 -68) scale(.62) translate(-12 -12)`);
+    g.setAttribute("transform", `rotate(${milieu}) translate(0 -68) scale(.62) translate(-12 -12)`);
     g.setAttribute("fill", "none"); g.setAttribute("stroke", lot.trait); g.setAttribute("stroke-width", "2.3");
     g.setAttribute("stroke-linecap", "round"); g.setAttribute("stroke-linejoin", "round");
     g.innerHTML = ICONES[lot.icone];

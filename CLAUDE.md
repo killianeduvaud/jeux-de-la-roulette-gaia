@@ -25,5 +25,5 @@ Roue du hasard pour la boisson Gaia (Gaia vendue 4 €, lancer de roue 1 €). P
 - Version « une seule caisse » faite et testée dans le navigateur (28/11) : roue sans limite qui n'enregistre rien, caisse unique (0 bouteille possible), bouton « Gaïa gagnée ».
 - Site : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/ (GitHub : compte killianeduvaud, PAS businessakr64-cloud ; vérifier `gh auth status` avant tout push). Changer CACHE dans sw.js à chaque nouvelle version.
 - Règles confirmées : une réduction par bouteille, une seule caisse cash.
-- Prochaine action : push sur GitHub (avec accord), puis nouvel essai sur l'iPad.
+- Roue : 3 relances (20 cases), cases « perdu » voisines dessinées en un bloc. Envoyé sur GitHub (28/11). Prochaine action : nouvel essai sur l'iPad.
 - Détail : voir PLAN.md.

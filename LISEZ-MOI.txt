@@ -38,7 +38,8 @@ LE SOIR (vendredi et samedi)
 
 CHANCES DE LA ROUE (20 cases identiques)
 - Gaïa 1 case (5 %), Bon de 2 CHF 2 cases (10 %), Bonbons 3 cases (15 %),
-  Relance 2 cases (10 %), Perdu 12 cases (60 %).
+  Relance 3 cases (15 %), Perdu 11 cases (55 %).
+- Les cases « Perdu » qui se touchent sont dessinées en un seul bloc ; chacune compte quand même.
 - Pour les changer : fichier js/lots.js (liste CASES). Le tableau des chances suit tout seul.
 - Vérification : ouvrez test.html (100 000 tirages simulés avec le vrai code de la roue).
 

@@ -2,7 +2,7 @@
 
 ## Étapes
 - [x] Valider le cadre (projet d'école, hors de France : validé)
-- [x] Valider les probabilités (Gaïa 1, bon 2 CHF 2, bonbons 3, relance 2, perdu 12 sur 20 cases)
+- [x] Valider les probabilités (Gaïa 1, bon 2 CHF 2, bonbons 3, relance 3, perdu 11 sur 20 cases ; avant le 28/11 : relance 2, perdu 12)
 - [x] Lire le site de caisse existant (design, code, données)
 - [x] Maquette LayoutFlow : écran Roue, onglet Caisse roulette, écran Gros lot
 - [x] Copier le site de caisse dans le projet et le découper en fichiers clairs
@@ -24,7 +24,8 @@
 - [x] Retours iPad (28/11) : seulement la version hors ligne, roue sans limite qui n'enregistre rien
 - [x] Une seule caisse : bouteilles + parties de roue dans la même vente (0 bouteille possible)
 - [x] Bouton spécial « Gaïa gagnée à la roue » dans la caisse
-- [ ] Envoyer sur GitHub (avec l'accord de l'utilisateur) pour mettre à jour l'iPad
+- [x] Envoyé sur GitHub (commit f8804ba, site en ligne vérifié)
+- [x] Roue : 3e case relance (à la place d'un perdu) et cases « perdu » voisines dessinées en un seul bloc
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -138,5 +139,10 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - sw.js : CACHE = "gaia-caisse-v2" pour que l'iPad prenne la nouvelle version.
 - Testé dans le navigateur : parties seules (2 CHF, rendu 3 CHF), vente vide refusée, vente mixte Twint 8 CHF (2 bout. − coupon − bon + 3 parties), Gaïa gagnée (stock −1, double appui), annulation, bilan (cagnotte 10 CHF = 5 + 5), roue lancée deux fois sans rien enregistrer, écran gros lot, rechargement, aucune erreur.
 
+## Roue : 3e relance et blocs « perdu » (28/11/2026)
+- La case 2 (perdu) devient relance : 20 cases, Gaïa 5 %, bon 10 %, bonbons 15 %, relance 15 %, perdu 55 %.
+- dessinerRoue (js/roulette.js) regroupe les cases « perdu » qui se suivent (y compris par-dessus la fin et le début de la roue) en une seule part avec une seule icône. Le tirage reste fait case par case (1 chance sur 20 chacune).
+- Testé : 60 positions (20 cases × centre et bords ± 7°) → la flèche tombe toujours sur la couleur du lot tiré. sw.js : CACHE = "gaia-caisse-v3".
+
 ## Prochaine action
-Avec l'accord de l'utilisateur : commit + push sur GitHub (compte killianeduvaud, vérifier `gh auth status`). Puis il ouvre l'icône sur l'iPad avec internet une fois pour recevoir la nouvelle version, et refait un essai.
+Envoyé et en ligne (28/11, commit f8804ba). L'utilisateur ouvre l'icône sur l'iPad avec internet une fois pour recevoir la nouvelle version, et refait un essai.
