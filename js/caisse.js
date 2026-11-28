@@ -37,7 +37,7 @@ let day = DAYS[0];         // jour choisi en haut
 let tab = "vente";         // onglet affiché
 let lastId = null;         // dernier enregistrement (carte « Dernière vente »)
 let hAll = false;          // historique : les deux jours
-const FORM_VIDE = { qty: 1, parties: 0, coupons: 0, bons: 0, pay: "cash", given: "" };
+const FORM_VIDE = { qty: 1, parties: 0, coupons: 0, bons: 0, don: "", pay: "cash", given: "" };   // don : texte tapé (montant libre)
 let form = copie(FORM_VIDE);
 
 const $ = id => document.getElementById(id);
@@ -83,7 +83,7 @@ function deuxAppuis(b, texte, action) {   // 1er appui : « Confirmer ? », 2e a
    on ne garde que des valeurs propres. L'identifiant est vérifié car il est
    placé dans la page : un fichier modifié ne peut pas y glisser de code.
    Deux sortes d'enregistrements :
-   - « bouteille » : une vente (bouteilles et/ou parties de roue) ;
+   - « bouteille » : une vente (bouteilles, parties de roue et/ou don de soutien) ;
    - « gaia » : une Gaïa gagnée à la roue, remise au client.
    Les enregistrements de l'ancienne version (roue séparée) sont ignorés. */
 
@@ -97,7 +97,7 @@ function cleanSale(o) {
   if (o.kind === "gaia") return Object.assign(base, { kind: "gaia" });
   if (o.kind !== undefined && o.kind !== "bouteille") return null;
   const pay = o.pay === "twint" ? "twint" : "cash";
-  return Object.assign(base, { kind: "bouteille", qty: ent(o.qty), parties: ent(o.parties), coupons: ent(o.coupons), bons: ent(o.bons),
+  return Object.assign(base, { kind: "bouteille", qty: ent(o.qty), parties: ent(o.parties), coupons: ent(o.coupons), bons: ent(o.bons), don: Math.max(0, r2(num(o.don))),
     pay, total: r2(num(o.total)),
     given: pay === "cash" && o.given !== null && o.given !== undefined ? r2(num(o.given)) : null,
     change: pay === "cash" && o.change !== null && o.change !== undefined ? r2(num(o.change)) : null,
@@ -137,14 +137,14 @@ const argentRoue = s => r2(s.parties * (s.partieVal || cfg.partie));   // part d
 
 function stats(d) {     // d = un jour, ou rien pour les deux jours
   const a = live("bouteille").filter(s => !d || s.day === d);
-  const money = somme(a, s => s.total), roue = somme(a, argentRoue);
+  const money = somme(a, s => s.total), roue = somme(a, argentRoue), dons = somme(a, s => s.don);
   return { n: a.length, qty: somme(a, s => s.qty), parties: somme(a, s => s.parties), cpn: somme(a, s => s.coupons), bons: somme(a, s => s.bons),
-    money, roue, bouteilles: r2(money - roue),
+    money, roue, dons, bouteilles: r2(money - roue - dons),
     twint: somme(a, s => s.pay === "twint" ? s.total : 0), cash: somme(a, s => s.pay === "cash" ? s.total : 0),
     gaia: live("gaia").filter(s => !d || s.day === d).length };
 }
-// Bouteilles : prix − réductions (jamais négatif) ; puis on ajoute les parties de roue
-const totalFor = (q, p, c, b) => r2(Math.max(0, r2(q * cfg.price - c * cfg.coupon - b * cfg.bonVal)) + p * cfg.partie);
+// Bouteilles : prix − réductions (jamais négatif) ; puis on ajoute les parties de roue et le don
+const totalFor = (q, p, c, b, don) => r2(Math.max(0, r2(q * cfg.price - c * cfg.coupon - b * cfg.bonVal)) + p * cfg.partie + (don || 0));
 const couponsLeft = () => cfg.couponsTotal - stats().cpn;
 const bottlesLeft = () => { const s = stats(); return cfg.produced - s.qty - s.gaia; };   // les Gaïa gagnées sortent du stock
 const nextN = (d, kind) => 1 + [...sales.values()].filter(s => s.day === d && s.kind === kind).reduce((m, s) => Math.max(m, s.n), 0);
@@ -152,15 +152,18 @@ const nextN = (d, kind) => 1 + [...sales.values()].filter(s => s.day === d && s.
 /* ---------- 6. Onglet Caisse ---------- */
 
 function formState() {
-  const total = totalFor(form.qty, form.parties, form.coupons, form.bons);
+  const donLu = form.don.trim() === "" ? 0 : parseAmt(form.don);   // null = pas un montant
+  const don = donLu === null ? 0 : donLu;
+  const total = totalFor(form.qty, form.parties, form.coupons, form.bons, don);
   const g = parseAmt(form.given), left = couponsLeft();
   let hint = "", ok = true;
-  if (form.qty + form.parties === 0) { ok = false; hint = "Ajoutez une bouteille ou une partie de roue."; }
+  if (donLu === null) { ok = false; hint = "Le don n'est pas un montant : tapez par exemple 2 ou 2.50."; }
+  else if (form.qty + form.parties === 0 && don === 0) { ok = false; hint = "Ajoutez une bouteille, une partie de roue ou un don."; }
   else if (form.coupons + form.bons > form.qty) { ok = false; hint = "Une réduction par bouteille : pas plus de coupons et de bons que de bouteilles."; }
   else if (form.coupons > left) { ok = false; hint = `Il ne reste que ${Math.max(0, left)} coupon(s).`; }
   // Rien à payer (réductions = prix) : pas besoin de taper un montant
   if (form.pay === "cash" && total > 0 && (g === null || g < total)) ok = false;
-  return { total, g, left, hint, ok };
+  return { total, g, left, hint, ok, don, donLu };
 }
 function renderVente() {
   const f = formState();
@@ -175,6 +178,11 @@ function renderVente() {
     + (form.coupons ? ` − ${pluriel(form.coupons, "coupon")} × ${money(cfg.coupon)}` : "")
     + (form.bons ? ` − ${pluriel(form.bons, "bon")} × ${money(cfg.bonVal)}` : ""));
   if (form.parties) morceaux.push(`${pluriel(form.parties, "partie")} × ${money(cfg.partie)}`);
+  if (f.don) morceaux.push(`don ${money(f.don)}`);
+  const dh = $("donHint");
+  dh.textContent = f.donLu === null ? "Ce n'est pas un montant : tapez par exemple 2 ou 2.50." : "Le client donne ce qu'il veut, en plus de son achat ou tout seul.";
+  dh.className = "hint" + (f.donLu === null ? " bad" : "");
+  document.querySelectorAll("#donQuick .chip").forEach(b => b.setAttribute("aria-pressed", Number(b.dataset.don) === f.don && f.donLu !== null));
   $("totalSub").textContent = morceaux.join(" + ");
   const ch = $("cpnHint"); ch.textContent = `${Math.max(0, f.left)} coupon(s) restant(s) sur ${cfg.couponsTotal}`; ch.className = "hint";
   $("payCash").setAttribute("aria-pressed", form.pay === "cash"); $("payTwint").setAttribute("aria-pressed", form.pay === "twint");
@@ -196,13 +204,13 @@ function buildQuick(hote, montants, total, regler) {  // boutons de montants rap
   mk("Exact", () => regler(String(total())));
   montants.forEach(n => mk(String(n), () => regler(String(n))));
 }
-function syncGiven() { $("given").value = form.given; renderVente(); }
+function syncGiven() { $("given").value = form.given; $("don").value = form.don; renderVente(); }
 function resetForm() { form = copie(FORM_VIDE); syncGiven(); }
 function submitSale() {
   const f = formState(); if (!f.ok) return;
   const cash = form.pay === "cash", donne = f.total === 0 ? 0 : f.g;
   ajouter({ id: newId("s"), ts: Date.now(), day, n: nextN(day, "bouteille"), kind: "bouteille",
-    qty: form.qty, parties: form.parties, coupons: form.coupons, bons: form.bons, pay: form.pay, total: f.total,
+    qty: form.qty, parties: form.parties, coupons: form.coupons, bons: form.bons, don: f.don, pay: form.pay, total: f.total,
     given: cash ? donne : null, change: cash ? r2(donne - f.total) : null, void: false,
     price: cfg.price, couponVal: cfg.coupon, bonVal: cfg.bonVal, partieVal: cfg.partie });
   resetForm(); renderAll();
@@ -214,7 +222,7 @@ function gaiaGagnee() {   // bouton spécial : une Gaïa gagnée à la roue est 
   renderAll();
 }
 function contenu(s) {   // « 2 bouteilles · 1 partie »
-  return [s.qty ? pluriel(s.qty, "bouteille") : "", s.parties ? pluriel(s.parties, "partie") + " de roue" : ""].filter(Boolean).join(" · ");
+  return [s.qty ? pluriel(s.qty, "bouteille") : "", s.parties ? pluriel(s.parties, "partie") + " de roue" : "", s.don ? "don " + chf(s.don) : ""].filter(Boolean).join(" · ");
 }
 function renderLast() {
   const e = $("last"), s = sales.get(lastId);
@@ -262,9 +270,9 @@ function renderHisto() {
   const jour = s => (hAll ? s.day.slice(0, 3) + " " : "") + (s.kind === "gaia" ? "G" : "") + s.n;
   const rows = [...sales.values()].filter(s => hAll || s.day === day).sort(ordre);
   $("hBody").innerHTML = rows.length ? rows.map(s => s.kind === "gaia"
-    ? `<tr class="${s.void ? "void" : ""}"><td>${jour(s)}</td><td>${hhmm(s.ts)}</td><td colspan="8">Gaïa gagnée à la roue · 1 bouteille offerte</td><td>${boutonAnnuler(s)}</td></tr>`
-    : `<tr class="${s.void ? "void" : ""}"><td>${jour(s)}</td><td>${hhmm(s.ts)}</td><td class="num">${s.qty}</td><td class="num">${s.parties}</td><td class="num">${s.coupons}</td><td class="num">${s.bons}</td><td>${s.pay === "cash" ? "Cash" : "Twint"}</td><td class="num">${money(s.total)}</td><td class="num">${s.given === null ? "–" : money(s.given)}</td><td class="num">${s.change === null ? "–" : money(s.change)}</td><td>${boutonAnnuler(s)}</td></tr>`).join("")
-    : `<tr><td colspan="11" class="empty-row">Rien d'enregistré pour l'instant.</td></tr>`;
+    ? `<tr class="${s.void ? "void" : ""}"><td>${jour(s)}</td><td>${hhmm(s.ts)}</td><td colspan="9">Gaïa gagnée à la roue · 1 bouteille offerte</td><td>${boutonAnnuler(s)}</td></tr>`
+    : `<tr class="${s.void ? "void" : ""}"><td>${jour(s)}</td><td>${hhmm(s.ts)}</td><td class="num">${s.qty}</td><td class="num">${s.parties}</td><td class="num">${s.coupons}</td><td class="num">${s.bons}</td><td class="num">${s.don ? money(s.don) : "–"}</td><td>${s.pay === "cash" ? "Cash" : "Twint"}</td><td class="num">${money(s.total)}</td><td class="num">${s.given === null ? "–" : money(s.given)}</td><td class="num">${s.change === null ? "–" : money(s.change)}</td><td>${boutonAnnuler(s)}</td></tr>`).join("")
+    : `<tr><td colspan="12" class="empty-row">Rien d'enregistré pour l'instant.</td></tr>`;
 }
 function clicAnnuler(e) {
   const b = e.target.closest("[data-void]"); if (!b) return;
@@ -299,12 +307,13 @@ function renderCagnotte(hote) {
   const s = stats();
   hote.innerHTML = `<div class="kv"><span class="l">Bouteilles (après coupons et bons)</span><span class="r num">${chf(s.bouteilles)}</span></div>
     <div class="kv"><span class="l">Parties de roue</span><span class="r num plus">+ ${chf(s.roue)}</span></div>
+    <div class="kv"><span class="l">Dons de soutien</span><span class="r num plus">+ ${chf(s.dons)}</span></div>
     <div class="net"><span>Total dans la cagnotte</span><strong class="num">${chf(s.money)}</strong></div>
     <p class="hint">Les deux jours réunis. Les Gaïa gagnées sortent du stock sans argent ; un bon de ${court(cfg.bonVal)} CHF est déduit quand il est utilisé.</p>`;
 }
 function renderBilan() {
   const rows = DAYS.map(d => [d, stats(d)]).concat([["Total", stats()]]);
-  $("bBody").innerHTML = rows.map(([n, s]) => `<tr class="${n === "Total" ? "tot" : ""}"><td>${n}</td><td class="num">${s.n}</td><td class="num">${s.qty}</td><td class="num">${s.parties}</td><td class="num">${s.cpn}</td><td class="num">${s.bons}</td><td class="num">${s.gaia}</td><td class="num">${money(s.money)}</td><td class="num">${money(s.twint)}</td><td class="num">${money(s.cash)}</td></tr>`).join("");
+  $("bBody").innerHTML = rows.map(([n, s]) => `<tr class="${n === "Total" ? "tot" : ""}"><td>${n}</td><td class="num">${s.n}</td><td class="num">${s.qty}</td><td class="num">${s.parties}</td><td class="num">${s.cpn}</td><td class="num">${s.bons}</td><td class="num">${s.gaia}</td><td class="num">${money(s.dons)}</td><td class="num">${money(s.money)}</td><td class="num">${money(s.twint)}</td><td class="num">${money(s.cash)}</td></tr>`).join("");
   DAYS.forEach(d => {
     const s = stats(d), fond = parseAmt(cfg.fond[d]) || 0, cpt = parseAmt(cfg.compte[d]);
     const attendu = r2(fond + s.cash);
@@ -359,15 +368,15 @@ function bindSettings() {
 
 const ordreChrono = (a, b) => (DAYS.indexOf(a.day) - DAYS.indexOf(b.day)) || (a.ts - b.ts);
 function dateDe(ts) { try { return new Date(ts).toLocaleDateString("fr-CH"); } catch (e) { return ""; } }
-const HEAD = ["Jour", "N°", "Date", "Heure", "Type", "Bouteilles", "Parties de roue", "Coupons", "Bons roulette", "Paiement", "Total payé (CHF)", "Cash reçu (CHF)", "Monnaie rendue (CHF)", "Statut"];
+const HEAD = ["Jour", "N°", "Date", "Heure", "Type", "Bouteilles", "Parties de roue", "Coupons", "Bons roulette", "Don de soutien (CHF)", "Paiement", "Total payé (CHF)", "Cash reçu (CHF)", "Monnaie rendue (CHF)", "Statut"];
 function allRows() {
   return [...sales.values()].sort(ordreChrono).map(s => s.kind === "gaia"
-    ? [s.day, "G" + s.n, dateDe(s.ts), hhmm(s.ts), "Gaïa gagnée à la roue (1 bouteille offerte)", "", "", "", "", "", 0, "", "", s.void ? "Annulée" : "OK"]
-    : [s.day, s.n, dateDe(s.ts), hhmm(s.ts), "Vente", s.qty, s.parties, s.coupons, s.bons, s.pay === "cash" ? "Cash" : "Twint", s.total, s.given === null ? "" : s.given, s.change === null ? "" : s.change, s.void ? "Annulée" : "OK"]);
+    ? [s.day, "G" + s.n, dateDe(s.ts), hhmm(s.ts), "Gaïa gagnée à la roue (1 bouteille offerte)", "", "", "", "", "", "", 0, "", "", s.void ? "Annulée" : "OK"]
+    : [s.day, s.n, dateDe(s.ts), hhmm(s.ts), "Vente", s.qty, s.parties, s.coupons, s.bons, s.don, s.pay === "cash" ? "Cash" : "Twint", s.total, s.given === null ? "" : s.given, s.change === null ? "" : s.change, s.void ? "Annulée" : "OK"]);
 }
 function bilanAoa() {
-  const a = [["Gaïa — Bilan des ventes"], [], ["", "Ventes", "Bouteilles", "Parties de roue", "Coupons", "Bons roulette", "Gaïa gagnées", "Encaissé (CHF)", "dont Twint (CHF)", "dont Cash (CHF)"]];
-  DAYS.map(d => [d, stats(d)]).concat([["Total", stats()]]).forEach(([n, s]) => a.push([n, s.n, s.qty, s.parties, s.cpn, s.bons, s.gaia, s.money, s.twint, s.cash]));
+  const a = [["Gaïa — Bilan des ventes"], [], ["", "Ventes", "Bouteilles", "Parties de roue", "Coupons", "Bons roulette", "Gaïa gagnées", "Dons (CHF)", "Encaissé (CHF)", "dont Twint (CHF)", "dont Cash (CHF)"]];
+  DAYS.map(d => [d, stats(d)]).concat([["Total", stats()]]).forEach(([n, s]) => a.push([n, s.n, s.qty, s.parties, s.cpn, s.bons, s.gaia, s.dons, s.money, s.twint, s.cash]));
   a.push([], ["Caisse (cash)", "Vendredi", "Samedi"]);
   const g = d => { const s = stats(d), f = parseAmt(cfg.fond[d]) || 0, c = parseAmt(cfg.compte[d]), att = r2(f + s.cash);
     return { f, b: s.cash, att, c, e: c === null ? "" : r2(c - att), t: s.twint }; };
@@ -375,7 +384,7 @@ function bilanAoa() {
   a.push(["Fond de caisse au départ", V.f, S.f], ["Cash encaissé", V.b, S.b], ["Cash attendu en caisse", V.att, S.att],
     ["Cash compté à la fin", V.c === null ? "" : V.c, S.c === null ? "" : S.c], ["Écart", V.e, S.e], ["Twint (à comparer avec l'app)", V.t, S.t]);
   const all = stats(), profit = r2(all.money - cfg.cost);
-  a.push([], ["Cagnotte"], ["Bouteilles (CHF)", all.bouteilles], ["Parties de roue (CHF)", all.roue], ["Total dans la cagnotte (CHF)", all.money],
+  a.push([], ["Cagnotte"], ["Bouteilles (CHF)", all.bouteilles], ["Parties de roue (CHF)", all.roue], ["Dons de soutien (CHF)", all.dons], ["Total dans la cagnotte (CHF)", all.money],
     [], ["Rentabilité"], ["Coûts totaux à couvrir (CHF)", cfg.cost], [profit >= 0 ? "Bénéfice (CHF)" : "Perte (CHF)", profit], ["Bouteilles vendues", all.qty],
     ["Gaïa gagnées à la roue", all.gaia], ["Seuil de rentabilité (bouteilles)", cfg.breakeven], ["Bouteilles produites", cfg.produced], [],
     ["Réglages"], ["Prix d'une bouteille (CHF)", cfg.price], ["Réduction par coupon (CHF)", cfg.coupon], ["Coupons au total", cfg.couponsTotal],
@@ -396,7 +405,7 @@ function exportXlsx() {
       saveFile("Gaia_ventes.csv", csv, "text/csv"); return;
     }
     const wb = XLSX.utils.book_new();
-    const ws = XLSX.utils.aoa_to_sheet([HEAD].concat(allRows())); ws["!cols"] = [10, 5, 12, 8, 40, 11, 14, 9, 13, 10, 16, 14, 18, 10].map(w => ({ wch: w }));
+    const ws = XLSX.utils.aoa_to_sheet([HEAD].concat(allRows())); ws["!cols"] = [10, 5, 12, 8, 40, 11, 14, 9, 13, 18, 10, 16, 14, 18, 10].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, ws, "Ventes");
     const wbil = XLSX.utils.aoa_to_sheet(bilanAoa()); wbil["!cols"] = [34, 16, 16, 16, 16, 16, 16, 16, 18, 18].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, wbil, "Bilan");
@@ -496,6 +505,13 @@ function init() {
   $("payCash").addEventListener("click", () => { form.pay = "cash"; renderVente(); focusSiSouris($("given")); });
   $("payTwint").addEventListener("click", () => { form.pay = "twint"; renderVente(); });
   $("given").addEventListener("input", e => { form.given = e.target.value; renderVente(); });
+  // Don de soutien : montant tapé, ou bouton rapide (appuyer à nouveau sur le même montant l'enlève)
+  $("don").addEventListener("input", e => { form.don = e.target.value; renderVente(); });
+  [1, 2, 5, 10].forEach(n => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.dataset.don = n; b.textContent = n + " CHF";
+    b.addEventListener("click", () => { form.don = parseAmt(form.don) === n ? "" : String(n); syncGiven(); });
+    $("donQuick").appendChild(b);
+  });
   $("okBtn").addEventListener("click", submitSale);
   $("gaiaBtn").addEventListener("click", e => deuxAppuis(e.currentTarget, "Confirmer : bouteille remise ?", gaiaGagnee));
   // Touche Entrée : valide la vente affichée

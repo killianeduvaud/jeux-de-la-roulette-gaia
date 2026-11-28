@@ -13,6 +13,9 @@ LES 4 ONGLETS
 - Caisse : une seule caisse pour tout.
   · Bouteilles (4 CHF) et parties de roue (1 CHF) dans la même vente.
     On peut mettre 0 bouteille pour encaisser seulement des parties de roue.
+  · Don de soutien (facultatif) : tapez le montant ou appuyez sur 1, 2, 5 ou 10 CHF
+    (appuyer à nouveau sur le même bouton enlève le don). Il s'ajoute au total.
+    Un don seul, sans rien acheter, est possible.
   · Coupons (−1 CHF) et bons gagnés à la roue (−2 CHF) : une réduction par bouteille.
     La roue n'enregistre pas les bons : vérifiez le bon que montre le client.
   · Cash ou Twint, et la monnaie à rendre s'affiche.

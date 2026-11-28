@@ -6,7 +6,7 @@
    - Sans internet : il ouvre la copie gardée. La caisse marche en mode avion.
    Il n'est utilisé que sur la version publiée sur GitHub.
    ========================================================================== */
-const CACHE = "gaia-caisse-v3";   // changer ce nom force une copie neuve
+const CACHE = "gaia-caisse-v4";   // changer ce nom force une copie neuve
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest",
   "css/style.css", "js/lots.js", "js/caisse.js", "js/roulette.js",

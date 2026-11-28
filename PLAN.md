@@ -26,6 +26,8 @@
 - [x] Bouton spécial « Gaïa gagnée à la roue » dans la caisse
 - [x] Envoyé sur GitHub (commit f8804ba, site en ligne vérifié)
 - [x] Roue : 3e case relance (à la place d'un perdu) et cases « perdu » voisines dessinées en un seul bloc
+- [x] Don de soutien dans la caisse (montant libre, seul ou avec un achat)
+- [x] Don de soutien envoyé sur GitHub
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -144,5 +146,10 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - dessinerRoue (js/roulette.js) regroupe les cases « perdu » qui se suivent (y compris par-dessus la fin et le début de la roue) en une seule part avec une seule icône. Le tirage reste fait case par case (1 chance sur 20 chacune).
 - Testé : 60 positions (20 cases × centre et bords ± 7°) → la flèche tombe toujours sur la couleur du lot tiré. sw.js : CACHE = "gaia-caisse-v3".
 
+## Don de soutien (28/11/2026)
+- Champ « Don de soutien » dans Nouvelle vente : montant tapé ou boutons 1 / 2 / 5 / 10 CHF (réappuyer enlève le don). Ajouté au total ; un don seul est possible ; un montant invalide bloque la vente.
+- Enregistré dans la vente (`don`), compté dans la cagnotte (ligne « Dons de soutien »), le Bilan (colonne Dons), l'historique (colonne Don) et l'Excel. sw.js : CACHE = "gaia-caisse-v4".
+- Testé : bouteille + don 2 → 6 CHF, rendu 4 sur 10 ; don seul 3,50 en Twint ; « abc » bloqué ; cagnotte 9,50 = 4 + 5,50.
+
 ## Prochaine action
-Envoyé et en ligne (28/11, commit f8804ba). L'utilisateur ouvre l'icône sur l'iPad avec internet une fois pour recevoir la nouvelle version, et refait un essai.
+Don de soutien en ligne. L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).

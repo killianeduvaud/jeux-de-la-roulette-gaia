@@ -77,6 +77,10 @@ main { max-width: 1160px; margin: 0 auto; padding: 16px max(16px, env(safe-area-
 .chips { display: flex; gap: 8px; flex-wrap: wrap; }
 .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 8px 14px; font-weight: 700; min-height: 44px; min-width: 44px; font-family: var(--nums); }
 .chip:hover { border-color: var(--orange); color: var(--orange-d); }
+.chip[aria-pressed="true"] { border-color: var(--orange-d); background: var(--orange-d); color: #fff; }
+/* Don de soutien : champ court + montants rapides sur la même ligne */
+.don-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.don-row .inp.sm { width: 120px; flex: none; font-size: 20px; padding: 10px 12px; border-radius: 12px; }
 .field { margin-bottom: 18px; }
 .hint { font-size: 14px; color: var(--muted); margin: 6px 0 0; }
 .hint.bad { color: var(--warn); font-weight: 700; }
