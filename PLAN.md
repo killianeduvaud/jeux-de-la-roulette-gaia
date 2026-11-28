@@ -34,6 +34,8 @@
 - [x] Étiquette de prix envoyée sur GitHub
 - [x] Plein écran couché : étiquette de prix à droite (sous le logo), roue plus grande à gauche
 - [x] Envoyé sur GitHub (étiquette à droite en plein écran)
+- [x] Boutons de la roue fiables au doigt (iPad) + plus de plein écran du navigateur
+- [x] Correction tactile envoyée sur GitHub
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -172,5 +174,10 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - Demande : la roue ne tenait pas bien à gauche avec l'étiquette au-dessus. En plein écran couché, l'étiquette `.prix-roue` est cachée et une copie `.prix-cote` s'affiche dans la colonne de droite sous le logo (plus grande). La roue reprend 100dvh − 190 px (630 px sur iPad couché). Debout : étiquette au-dessus de la roue, comme avant.
 - Boutons Revenir / ⋯ : marge de 12 px avec le bord de l'écran. sw.js : CACHE = "gaia-caisse-v7".
 
+## Correction tactile (28/11/2026)
+- Retour : « le bouton de la roue ne marche pas en tactile ». Rien ne recouvre les boutons (vérifié). Cause probable : l'appel au plein écran du navigateur (requestFullscreen), mal géré par Safari iPad.
+- Corrigé : plus d'appel au plein écran du navigateur (le plein écran reste en CSS, classe roue-plein). Fonction toucher() (js/roulette.js) : action dès que le doigt se lève sur le bouton (pointerup touch, ignoré si le doigt est levé en dehors), clic suivant ignoré 800 ms ; souris et clavier inchangés. Utilisée pour Lancer, Fermer (gros lot), Plein écran/Revenir, ⋯, Fermer (chances) et le bouton « Gaïa remise au client ». sw.js : CACHE = "gaia-caisse-v8".
+- Testé (écran tactile simulé, iPad couché) : chaque bouton agit une seule fois, doigt levé dehors ignoré, roue lancée, Gaïa en 2 appuis, souris OK, aucune erreur.
+
 ## Prochaine action
-En ligne (28/11). L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).
+En ligne (28/11). L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir) et vérifier au doigt sur le vrai iPad.

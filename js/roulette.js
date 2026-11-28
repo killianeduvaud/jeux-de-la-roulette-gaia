@@ -205,23 +205,29 @@ function renderRoue() {
 }
 
 /* ---------- Plein écran et chances cachées ----------
-   Plein écran : on cache l'en-tête, les onglets et le pied de page (classe roue-plein),
-   et on demande au navigateur de passer en plein écran quand il le permet.
-   Sur l'iPad ouvert depuis l'icône, il n'y a déjà plus de barre de navigateur. */
+   Plein écran : on cache l'en-tête, les onglets et le pied de page (classe roue-plein).
+   On n'utilise pas le plein écran du navigateur : sur iPad, Safari le gère mal et
+   peut bloquer les appuis. Ouverte depuis l'icône de l'iPad, la caisse n'a déjà
+   pas de barre Safari. */
 
-function pleinEcranNavigateur(entrer) {
-  const d = document, el = d.documentElement;
-  try {
-    if (entrer) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const p = f.call(el); if (p && p.catch) p.catch(() => {}); } }
-    else if (d.fullscreenElement || d.webkitFullscreenElement) { const f = d.exitFullscreen || d.webkitExitFullscreen; if (f) { const p = f.call(d); if (p && p.catch) p.catch(() => {}); } }
-  } catch (e) {}   // pas de plein écran possible : la roue s'agrandit quand même dans la page
+/* Appui fiable au doigt : sur iPad, on agit dès que le doigt se lève sur le bouton,
+   sans attendre le « clic » de Safari (qui peut ne pas arriver). Le clic qui suit
+   est ignoré, pour ne jamais compter deux fois. Souris et clavier : clic normal. */
+function toucher(el, action) {
+  let dernierDoigt = 0;
+  el.addEventListener("pointerup", e => {
+    if (e.pointerType === "mouse" || el.disabled) return;
+    const r = el.getBoundingClientRect();   // doigt levé en dehors du bouton : on ne fait rien
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    dernierDoigt = Date.now(); action();
+  });
+  el.addEventListener("click", () => { if (Date.now() - dernierDoigt > 800) action(); });
 }
 function setPleinEcran(entrer) {
   document.body.classList.toggle("roue-plein", entrer);
   $("pleinBtn").setAttribute("aria-pressed", entrer);
   $("pleinTxt").textContent = entrer ? "Revenir" : "Plein écran";
   $("pleinBtn").setAttribute("aria-label", entrer ? "Quitter le plein écran et revenir à la caisse" : "Mettre la roue en plein écran");
-  pleinEcranNavigateur(entrer);
   window.scrollTo({ top: 0 });
 }
 function montrerChances(oui) {
@@ -234,11 +240,11 @@ function montrerChances(oui) {
 function initRoulette() {
   dessinerRoue();
   poserRotation(rotation, 0);
-  $("spinBtn").addEventListener("click", lancer);
-  $("winOk").addEventListener("click", fermerGrosLot);
-  $("pleinBtn").addEventListener("click", () => setPleinEcran(!document.body.classList.contains("roue-plein")));
-  $("chancesBtn").addEventListener("click", () => montrerChances($("chancesCard").classList.contains("hidden")));
-  $("chancesFermer").addEventListener("click", () => montrerChances(false));
+  toucher($("spinBtn"), lancer);
+  toucher($("winOk"), fermerGrosLot);
+  toucher($("pleinBtn"), () => setPleinEcran(!document.body.classList.contains("roue-plein")));
+  toucher($("chancesBtn"), () => montrerChances($("chancesCard").classList.contains("hidden")));
+  toucher($("chancesFermer"), () => montrerChances(false));
   // Échap : ferme d'abord le gros lot, puis les chances, puis le plein écran
   document.addEventListener("keydown", e => {
     if (e.key !== "Escape") return;
@@ -246,8 +252,5 @@ function initRoulette() {
     else if (!$("chancesCard").classList.contains("hidden")) montrerChances(false);
     else if (document.body.classList.contains("roue-plein")) setPleinEcran(false);
   });
-  // Plein écran du navigateur quitté autrement (geste, touche) : on remet la page normale
-  const sortie = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && document.body.classList.contains("roue-plein")) setPleinEcran(false); };
-  document.addEventListener("fullscreenchange", sortie); document.addEventListener("webkitfullscreenchange", sortie);
   window.addEventListener("resize", () => { if (!confetti.actif) return; const c = $("confetti"); c.width = innerWidth * confetti.dpr; c.height = innerHeight * confetti.dpr; });
 }

@@ -513,7 +513,7 @@ function init() {
     $("donQuick").appendChild(b);
   });
   $("okBtn").addEventListener("click", submitSale);
-  $("gaiaBtn").addEventListener("click", e => deuxAppuis(e.currentTarget, "Confirmer : bouteille remise ?", gaiaGagnee));
+  toucher($("gaiaBtn"), () => deuxAppuis($("gaiaBtn"), "Confirmer : bouteille remise ?", gaiaGagnee));   // toucher() : js/roulette.js
   // Touche Entrée : valide la vente affichée
   document.addEventListener("keydown", e => {
     if (e.key !== "Enter" || tab !== "vente") return;
