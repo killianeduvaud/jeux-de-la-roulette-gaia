@@ -28,6 +28,8 @@
 - [x] Roue : 3e case relance (à la place d'un perdu) et cases « perdu » voisines dessinées en un seul bloc
 - [x] Don de soutien dans la caisse (montant libre, seul ou avec un achat)
 - [x] Don de soutien envoyé sur GitHub
+- [x] Roue en plein écran (bouton « Plein écran » / « Revenir ») et chances cachées derrière « ⋯ »
+- [x] Plein écran et chances cachées envoyés sur GitHub
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -151,5 +153,11 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - Enregistré dans la vente (`don`), compté dans la cagnotte (ligne « Dons de soutien »), le Bilan (colonne Dons), l'historique (colonne Don) et l'Excel. sw.js : CACHE = "gaia-caisse-v4".
 - Testé : bouteille + don 2 → 6 CHF, rendu 4 sur 10 ; don seul 3,50 en Twint ; « abc » bloqué ; cagnotte 9,50 = 4 + 5,50.
 
+## Roue plein écran + chances cachées (28/11/2026)
+- Bouton « Plein écran » dans la carte de la roue : classe `roue-plein` sur body (cache en-tête, onglets, pied de page, aide) + plein écran du navigateur quand il le permet (requestFullscreen / webkit). Roue agrandie à la hauteur de l'écran ; logo Gaïa au-dessus du dernier tirage (paysage). Bouton « Revenir » fixe dans le coin ; Échap ou sortie du plein écran du navigateur → retour normal.
+- Tableau « Les chances, en vrai » caché par défaut ; bouton « ⋯ » pour l'ouvrir (fenêtre dans le coin en plein écran), « Fermer » pour le cacher. Les chances affichées restent calculées depuis CASES.
+- Petit écran : les boutons passent au-dessus du titre. sw.js : CACHE = "gaia-caisse-v5".
+- Testé : iPad couché (roue 630 px, sans défilement), debout, téléphone, lancer en plein écran, retour sur l'onglet Roue.
+
 ## Prochaine action
-Don de soutien en ligne. L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).
+En ligne (28/11). L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).

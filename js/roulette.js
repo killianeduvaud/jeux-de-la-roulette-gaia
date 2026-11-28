@@ -203,6 +203,31 @@ function renderRoue() {
   $("pBody").innerHTML = chancesParLot().map(l => `<tr><td><span class="sw" style="background:${couleurPastille(l.lot)}"></span>${lotNom(l.lot)}</td><td class="num">${l.cases} / ${CASES.length}</td><td class="num"><strong>${court(l.pourcent)} %</strong></td></tr>`).join("");
 }
 
+/* ---------- Plein écran et chances cachées ----------
+   Plein écran : on cache l'en-tête, les onglets et le pied de page (classe roue-plein),
+   et on demande au navigateur de passer en plein écran quand il le permet.
+   Sur l'iPad ouvert depuis l'icône, il n'y a déjà plus de barre de navigateur. */
+
+function pleinEcranNavigateur(entrer) {
+  const d = document, el = d.documentElement;
+  try {
+    if (entrer) { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) { const p = f.call(el); if (p && p.catch) p.catch(() => {}); } }
+    else if (d.fullscreenElement || d.webkitFullscreenElement) { const f = d.exitFullscreen || d.webkitExitFullscreen; if (f) { const p = f.call(d); if (p && p.catch) p.catch(() => {}); } }
+  } catch (e) {}   // pas de plein écran possible : la roue s'agrandit quand même dans la page
+}
+function setPleinEcran(entrer) {
+  document.body.classList.toggle("roue-plein", entrer);
+  $("pleinBtn").setAttribute("aria-pressed", entrer);
+  $("pleinTxt").textContent = entrer ? "Revenir" : "Plein écran";
+  $("pleinBtn").setAttribute("aria-label", entrer ? "Quitter le plein écran et revenir à la caisse" : "Mettre la roue en plein écran");
+  pleinEcranNavigateur(entrer);
+  window.scrollTo({ top: 0 });
+}
+function montrerChances(oui) {
+  $("chancesCard").classList.toggle("hidden", !oui);
+  $("chancesBtn").setAttribute("aria-expanded", oui);
+}
+
 /* ---------- Démarrage (appelé par init() dans caisse.js) ---------- */
 
 function initRoulette() {
@@ -210,6 +235,18 @@ function initRoulette() {
   poserRotation(rotation, 0);
   $("spinBtn").addEventListener("click", lancer);
   $("winOk").addEventListener("click", fermerGrosLot);
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("win").classList.contains("hidden")) fermerGrosLot(); });
+  $("pleinBtn").addEventListener("click", () => setPleinEcran(!document.body.classList.contains("roue-plein")));
+  $("chancesBtn").addEventListener("click", () => montrerChances($("chancesCard").classList.contains("hidden")));
+  $("chancesFermer").addEventListener("click", () => montrerChances(false));
+  // Échap : ferme d'abord le gros lot, puis les chances, puis le plein écran
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (!$("win").classList.contains("hidden")) fermerGrosLot();
+    else if (!$("chancesCard").classList.contains("hidden")) montrerChances(false);
+    else if (document.body.classList.contains("roue-plein")) setPleinEcran(false);
+  });
+  // Plein écran du navigateur quitté autrement (geste, touche) : on remet la page normale
+  const sortie = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement) && document.body.classList.contains("roue-plein")) setPleinEcran(false); };
+  document.addEventListener("fullscreenchange", sortie); document.addEventListener("webkitfullscreenchange", sortie);
   window.addEventListener("resize", () => { if (!confetti.actif) return; const c = $("confetti"); c.width = innerWidth * confetti.dpr; c.height = innerHeight * confetti.dpr; });
 }

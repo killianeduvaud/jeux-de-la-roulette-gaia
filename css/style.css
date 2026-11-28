@@ -173,6 +173,46 @@ textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border
 .w-pointer svg { display: block; width: 100%; height: auto; }
 .go.big { max-width: 400px; font-size: 26px; margin-top: 2px; }
 
+/* Petits boutons de la roue : plein écran et « ⋯ » (chances) */
+.wheel-card { position: relative; }
+.roue-outils { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 2; }
+.outil { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 8px 14px; min-height: 44px; font-weight: 700; font-size: 14px; }
+.outil:hover { border-color: var(--orange); color: var(--orange-d); }
+.outil svg { width: 18px; height: 18px; flex: none; }
+.outil.rond { width: 44px; padding: 0; justify-content: center; }
+.outil[aria-expanded="true"] { background: var(--orange-d); border-color: var(--orange-d); color: #fff; }
+.ic-sortir { display: none; }
+@media (max-width: 640px) { .roue-outils { position: static; align-self: flex-end; } }   /* petit écran : au-dessus du titre */
+
+/* ---------- Roue en plein écran ----------
+   Plus d'en-tête, d'onglets ni de pied de page : la roue prend toute la place.
+   Les petits boutons restent dans le coin, discrets, pour revenir à la caisse. */
+body.roue-plein { padding-bottom: 0; }
+body.roue-plein header.top, body.roue-plein .sync, body.roue-plein .warn-day, body.roue-plein .foot, body.roue-plein .roue-aide { display: none !important; }
+body.roue-plein main { max-width: none; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center;
+  padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+body.roue-plein #vRoue { width: 100%; }
+body.roue-plein .grid.roue { align-items: center; }
+body.roue-plein .wheel-card { background: transparent; border: 0; padding: 0; position: static; }
+body.roue-plein .roue-outils { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+body.roue-plein .outil:not([aria-expanded="true"]) { background: rgba(255,255,255,.75); }
+body.roue-plein .ic-plein { display: none; }
+body.roue-plein .ic-sortir { display: block; }
+body.roue-plein .tagline { font-size: clamp(40px, 6vh, 64px); }
+/* Taille de la roue : la plus grande possible, en laissant la place au titre et au bouton */
+body.roue-plein .wheel { width: min(100%, calc(100vh - 340px)); width: min(100%, calc(100dvh - 340px)); }
+body.roue-plein .stack { max-width: 560px; width: 100%; margin: 0 auto; }
+@media (orientation: landscape) {
+  body.roue-plein .grid.roue { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); }
+  body.roue-plein .wheel { width: min(100%, calc(100vh - 190px)); width: min(100%, calc(100dvh - 190px)); }
+}
+/* Logo de la marque, seulement en plein écran (écran du stand) */
+.roue-logo { display: none; }
+body.roue-plein .roue-logo { display: block; width: min(260px, 70%); height: auto; margin: 0 auto 4px; }
+@media (orientation: portrait) { body.roue-plein .roue-logo { display: none; } }
+/* Les chances, ouvertes avec « ⋯ » en plein écran : petite fenêtre dans le coin */
+body.roue-plein .chances { position: fixed; top: calc(64px + env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); width: min(380px, calc(100vw - 20px)); z-index: 20; box-shadow: 0 16px 40px rgba(43,20,11,.25); }
+
 /* Carte « Dernier tirage » */
 .result { border-radius: 18px; padding: 16px 18px; color: #fff; background: linear-gradient(rgba(110,16,0,.2), rgba(110,16,0,.2)), var(--texture) center/cover, var(--orange); }
 .result .t { font-size: 15px; font-weight: 700; }
