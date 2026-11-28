@@ -32,6 +32,8 @@
 - [x] Plein écran et chances cachées envoyés sur GitHub
 - [x] Étiquette « 1 CHF la partie » sur la roue (normal et plein écran)
 - [x] Étiquette de prix envoyée sur GitHub
+- [x] Plein écran couché : étiquette de prix à droite (sous le logo), roue plus grande à gauche
+- [x] Envoyé sur GitHub (étiquette à droite en plein écran)
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -165,6 +167,10 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - Sous « Tente ta chance ! », étiquette jaune (couleur sun) légèrement penchée ; le chiffre vient de cfg.partie (Réglages). Plus grande en plein écran ; la taille de la roue en plein écran laisse sa place (100dvh − 260 px couché, − 410 px debout).
 - Petits boutons (Plein écran, ⋯) désormais sur leur propre ligne au-dessus du titre (ils collaient au titre sur iPad). sw.js : CACHE = "gaia-caisse-v6".
 - Testé : écart étiquette / flèche 16 px (normal) et 13 px (plein écran), pas de défilement en plein écran, boutons jamais sur le titre.
+
+## Étiquette de prix à droite en plein écran (28/11/2026)
+- Demande : la roue ne tenait pas bien à gauche avec l'étiquette au-dessus. En plein écran couché, l'étiquette `.prix-roue` est cachée et une copie `.prix-cote` s'affiche dans la colonne de droite sous le logo (plus grande). La roue reprend 100dvh − 190 px (630 px sur iPad couché). Debout : étiquette au-dessus de la roue, comme avant.
+- Boutons Revenir / ⋯ : marge de 12 px avec le bord de l'écran. sw.js : CACHE = "gaia-caisse-v7".
 
 ## Prochaine action
 En ligne (28/11). L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).

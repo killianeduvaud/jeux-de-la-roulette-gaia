@@ -177,6 +177,7 @@ textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border
 .prix-partie { margin: -4px 0 22px; display: inline-flex; align-items: baseline; gap: 6px; background: var(--sun); color: var(--ink); border-radius: 12px; padding: 6px 16px 7px;
   font-family: var(--display); font-size: 20px; line-height: 1.1; transform: rotate(-2deg); box-shadow: 0 3px 0 #D99412; }
 .prix-partie span { font-size: 1.5em; color: var(--orange-d); }
+.prix-cote { display: none; }   /* l'étiquette de droite n'existe qu'en plein écran couché */
 
 /* Petits boutons de la roue : plein écran et « ⋯ » (chances) */
 /* Sur leur propre ligne, en haut à droite de la carte (jamais par-dessus le titre) */
@@ -198,7 +199,7 @@ body.roue-plein main { max-width: none; min-height: 100vh; min-height: 100dvh; d
 body.roue-plein #vRoue { width: 100%; }
 body.roue-plein .grid.roue { align-items: center; }
 body.roue-plein .wheel-card { background: transparent; border: 0; padding: 0; position: static; }
-body.roue-plein .roue-outils { position: fixed; top: calc(10px + env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+body.roue-plein .roue-outils { position: fixed; margin: 0; top: calc(12px + env(safe-area-inset-top)); right: max(12px, env(safe-area-inset-right)); }
 body.roue-plein .outil:not([aria-expanded="true"]) { background: rgba(255,255,255,.75); }
 body.roue-plein .ic-plein { display: none; }
 body.roue-plein .ic-sortir { display: block; }
@@ -209,7 +210,10 @@ body.roue-plein .wheel { width: min(100%, calc(100vh - 410px)); width: min(100%,
 body.roue-plein .stack { max-width: 560px; width: 100%; margin: 0 auto; }
 @media (orientation: landscape) {
   body.roue-plein .grid.roue { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); }
-  body.roue-plein .wheel { width: min(100%, calc(100vh - 260px)); width: min(100%, calc(100dvh - 260px)); }
+  /* L'étiquette de prix passe à droite : la roue récupère sa place à gauche */
+  body.roue-plein .prix-roue { display: none; }
+  body.roue-plein .prix-cote { display: inline-flex; justify-self: center; font-size: clamp(26px, 4vh, 40px); margin: 6px 0 14px; }
+  body.roue-plein .wheel { width: min(100%, calc(100vh - 190px)); width: min(100%, calc(100dvh - 190px)); }
 }
 /* Logo de la marque, seulement en plein écran (écran du stand) */
 .roue-logo { display: none; }

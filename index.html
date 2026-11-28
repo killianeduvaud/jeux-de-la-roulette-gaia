@@ -167,7 +167,7 @@
           </button>
         </div>
         <p class="tagline">Tente ta chance !</p>
-        <p class="prix-partie"><span id="prixPartie">1</span> CHF la partie</p>
+        <p class="prix-partie prix-roue"><span data-prix-partie>1</span> CHF la partie</p>
         <div class="wheel" id="wheel">
           <svg class="w-rim" id="wRim" viewBox="-110 -110 220 220" aria-hidden="true"></svg>
           <div class="w-rotor" id="rotor"><svg id="wFaces" viewBox="-100 -100 200 200" role="img" aria-label="Roue de la chance"></svg></div>
@@ -179,6 +179,8 @@
       </div>
       <div class="stack">
         <img class="roue-logo" src="assets/img/logo-gaia-orange.svg" alt="Gaïa Natural Energy Drink">
+        <!-- Même étiquette, à droite de la roue : seulement en plein écran, iPad couché -->
+        <p class="prix-partie prix-cote" aria-hidden="true"><span data-prix-partie>1</span> CHF la partie</p>
         <div class="result empty" id="rLast" aria-live="polite"><div class="t">Dernier tirage</div><div class="s">Aucun tirage pour l'instant. Bonne chance !</div></div>
         <div class="card chances hidden" id="chancesCard">
           <div class="row" style="justify-content:space-between;margin-bottom:12px">
