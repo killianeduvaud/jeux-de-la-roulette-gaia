@@ -35,7 +35,7 @@ button { cursor: pointer; touch-action: manipulation; }
 [hidden], .hidden { display: none !important; }
 .num { font-variant-numeric: tabular-nums; }
 
-/* ---------- En-tête : logo, mode, jour, onglets ---------- */
+/* ---------- En-tête : logo, jour, onglets ---------- */
 header.top {
   position: sticky; top: 0; z-index: 5; color: #fff;
   padding: calc(12px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
@@ -50,7 +50,6 @@ header.top {
 .pills { display: flex; background: rgba(110,16,0,.32); border-radius: 12px; padding: 3px; }
 .pills button { border: 0; background: transparent; color: #FFE6DA; font-weight: 700; padding: 8px 16px; border-radius: 9px; display: flex; align-items: center; gap: 6px; min-height: 40px; }
 .pills button[aria-pressed="true"] { background: #fff; color: var(--orange-d); }
-.pills svg { width: 18px; height: 18px; flex: none; }
 .tabs { max-width: 1160px; margin: 10px auto 0; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
 .tabs button { border: 0; background: transparent; color: #FFE6DA; font-family: var(--display); font-size: 16px; padding: 10px 16px; border-radius: 12px 12px 0 0; letter-spacing: .3px; white-space: nowrap; }
@@ -61,9 +60,6 @@ main { max-width: 1160px; margin: 0 auto; padding: 16px max(16px, env(safe-area-
 .sync { font-size: 13px; color: var(--muted); margin: 0 0 12px; display: flex; align-items: center; gap: 6px; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); flex: none; }
 .dot.off { background: var(--sun); }
-.codebox { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: #fff; border: 1px dashed var(--peach); border-radius: 14px; padding: 10px 12px; margin: -4px 0 12px; }
-.codebox label { font-size: 14px; font-weight: 700; color: var(--muted); }
-.codebox .inp.sm { width: 140px; text-align: center; letter-spacing: 3px; }
 .warn-day { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--warn-l); color: var(--warn); border-radius: 14px; padding: 10px 14px; margin: 0 0 12px; font-weight: 700; font-size: 15px; }
 .grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
 .stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
@@ -171,9 +167,6 @@ textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border
 .w-hub img { height: 62%; width: auto; }
 .w-pointer { left: 50%; top: -3.5%; width: 8.5%; transform: translateX(-50%); filter: drop-shadow(0 2px 2px rgba(43,20,11,.3)); }
 .w-pointer svg { display: block; width: 100%; height: auto; }
-.credits { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 0; background: var(--peach-l); color: var(--orange-d); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: 15px; }
-.credits svg { width: 18px; height: 18px; }
-.credits.zero { background: #F6EEE9; color: var(--muted); }
 .go.big { max-width: 400px; font-size: 26px; margin-top: 2px; }
 
 /* Carte « Dernier tirage » */
@@ -184,33 +177,10 @@ textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border
 .result .s { font-size: 15px; line-height: 1.4; }
 .result.empty, .result.lot-perdu { background: #fff; border: 1px dashed var(--peach); color: var(--muted); }
 .result.lot-perdu .v { color: var(--ink); text-shadow: none; }
-.packs { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-.packs button { border: 2px solid #fff; background: transparent; color: #fff; border-radius: 12px; padding: 10px 16px; font-weight: 700; min-height: 44px; }
-.packs button[aria-pressed="true"] { background: #fff; color: var(--orange-d); }
 table.proba td { text-align: right; }
 table.proba td:first-child { text-align: left; font-weight: 700; }
 table.proba th:not(:first-child) { text-align: right; }
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--line); margin-right: 8px; vertical-align: -2px; }
-
-/* Liste « Derniers tirages » */
-.draws { list-style: none; margin: 0; padding: 0; }
-.draws li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
-.draws li:last-child { border-bottom: 0; }
-.pastille { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex: none; }
-.pastille .ic { width: 16px; height: 16px; }
-.draws .lot { flex: 1; font-weight: 700; min-width: 0; }
-.draws .info { font-size: 14px; color: var(--muted); }
-
-/* ---------- Mode sans lien ---------- */
-.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; }
-.roles button { border: 2px solid var(--line); background: #fff; border-radius: 16px; padding: 12px 14px; text-align: left; display: flex; flex-direction: column; gap: 2px; }
-.roles button strong { font-family: var(--display); font-weight: 400; font-size: 18px; }
-.roles button span { font-size: 13px; color: var(--muted); }
-.roles button[aria-pressed="true"] { border-color: var(--orange-d); background: var(--orange-d); color: #fff; }
-.roles button[aria-pressed="true"] span { color: #FFE6DA; }
-.report-card { border: 2px solid var(--sun); background: var(--input); }
-.reports li { flex-wrap: wrap; }
-.reports li.void .lot, .reports li.void .info { text-decoration: line-through; color: #B9A39A; }
 
 /* ---------- Écran du gros lot ---------- */
 .win { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); overflow-y: auto; color: #fff; text-align: center;
@@ -224,24 +194,20 @@ table.proba th:not(:first-child) { text-align: right; }
 .win-card .go { margin-top: 14px; }
 @keyframes saute { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
-/* ---------- Fenêtre « Valider le gain » (bon, bonbons) ---------- */
-.modal { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom)); background: rgba(43,20,11,.55); overflow-y: auto; }
-.modal-card { background: #fff; border-radius: 24px; width: 100%; max-width: 440px; overflow: hidden; box-shadow: 0 20px 50px rgba(43,20,11,.35); margin: auto; animation: saute .45s cubic-bezier(.3,1.5,.5,1) both; }
-.modal-top { display: flex; align-items: center; gap: 10px; padding: 14px 20px; }
-.modal-top .ic { width: 28px; height: 28px; display: block; }
-.modal-top .t { margin: 0; font-weight: 700; font-size: 15px; }
-.modal-in { padding: 18px 20px 20px; text-align: center; }
-.modal-in h2 { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1.1; color: var(--orange-d); margin: 0 0 8px; }
-.modal-txt { margin: 0; color: var(--muted); font-size: 16px; line-height: 1.45; }
-.modal-in .go { margin-top: 16px; }
-.packs-choix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
-.packs-choix button { border: 2px solid var(--line); background: #fff; border-radius: 14px; padding: 14px; font-family: var(--display); font-size: 18px; }
-.packs-choix button[aria-pressed="true"] { border-color: var(--orange-d); background: var(--orange-d); color: #fff; }
-.gain-autres { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 12px; }
-.gain-autres .btn { width: 100%; }
-.lien { border: 0; background: transparent; color: var(--muted); text-decoration: underline; font-size: 14px; padding: 8px; min-height: 40px; }
-.result.lot-refuse { background: #fff; border: 1px dashed var(--peach); color: var(--muted); }
-.result.lot-refuse .v { color: var(--ink); text-shadow: none; }
+/* ---------- Carte « Gaïa gagnée à la roue » (caisse) ----------
+   Le seul bloc voyant de la caisse : mêmes couleurs que l'écran « GAGNÉ ! » de la roue,
+   pour que le caissier fasse le lien d'un coup d'œil. */
+.gagne { position: relative; overflow: hidden; border-radius: 18px; padding: 18px; color: #fff;
+  background: radial-gradient(circle at 85% 20%, rgba(252,181,48,.55), transparent 60%), var(--texture) center/cover, var(--orange); box-shadow: 0 4px 0 var(--orange-d); }
+.gagne::after { content: ""; position: absolute; right: -10px; bottom: -18px; width: 96px; height: 160px; background: url("../assets/img/deesse-blanche.svg") no-repeat center/contain; opacity: .18; pointer-events: none; }
+.gagne-ic { width: 34px; height: 34px; display: block; margin-bottom: 6px; }
+.gagne h2 { font-family: var(--display); font-weight: 400; font-size: 26px; line-height: 1.1; margin: 0 0 6px; text-shadow: 0 2px 0 var(--orange-d); }
+.gagne p { margin: 0; font-size: 15px; line-height: 1.4; max-width: 34ch; position: relative; z-index: 1; }
+.gagne-btn { position: relative; z-index: 1; width: 100%; margin-top: 14px; border: 0; border-radius: 16px; padding: 16px; background: #fff; color: var(--orange-d); font-family: var(--display); font-size: 21px; box-shadow: 0 4px 0 rgba(110,16,0,.35); }
+.gagne-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(110,16,0,.35); }
+.gagne-btn[data-armed="1"] { background: var(--sun); color: var(--ink); }
+.gagne .gagne-n { margin-top: 10px; font-size: 14px; font-weight: 700; opacity: .9; }
+
 #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
 
 /* ---------- Petits écrans et animations réduites ---------- */

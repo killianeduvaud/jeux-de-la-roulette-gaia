@@ -17,14 +17,13 @@ Roue du hasard pour la boisson Gaia (Gaia vendue 4 €, lancer de roue 1 €). P
 - Maquette : LayoutFlow, projet « Caisse Gaïa — Roulette » (pages Roue, Caisse roulette, Gros lot).
 
 ## Structure
-- index.html, css/style.css, js/lots.js (lots + tirage), js/caisse.js (données, sync Mac, totaux, bilan), js/roulette.js (roue, confettis, vente de parties), test.html (simulation).
-- serveur.py + « Lancer la caisse.command » : serveur local port 8000, ventes dans donnees/caisse.json, code CAISSE_CODE dans .env. Option --sans-navigateur pour les tests.
-- Tous les enregistrements sont dans une seule liste `sales` avec `kind` : bouteille / parties / tirage.
+- index.html (onglets Caisse, Roue, Historique, Bilan), css/style.css, js/lots.js (lots + tirage), js/caisse.js (données, totaux, bilan, Excel), js/roulette.js (roue, confettis, gros lot), sw.js (hors ligne, seulement sur github.io), test.html (simulation).
+- Une seule caisse : `sales` avec `kind` bouteille (bouteilles + parties de roue) ou gaia (Gaïa gagnée). La roue n'enregistre rien.
+- Plus de serveur ni de mode Wi-Fi (supprimés le 28/11) : seulement la version hors ligne.
 
 ## Plan en cours
-- Construction terminée et testée dans le navigateur, avec la fenêtre « Valider le gain » (statut des tirages : attente / valide / refuse).
-- Version « full local » faite : rôle d'appareil (localStorage gaia_caisse_role), carte « À reporter », onglet « Report roulette » (kind report). Pas de GitHub (refusé par l'utilisateur : il copie le dossier à la main).
-- Version hors ligne publiée : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/ (GitHub : compte killianeduvaud, PAS businessakr64-cloud ; vérifier `gh auth status` avant tout push). sw.js = mode hors ligne, actif seulement sur github.io.
+- Version « une seule caisse » faite et testée dans le navigateur (28/11) : roue sans limite qui n'enregistre rien, caisse unique (0 bouteille possible), bouton « Gaïa gagnée ».
+- Site : https://killianeduvaud.github.io/jeux-de-la-roulette-gaia/ (GitHub : compte killianeduvaud, PAS businessakr64-cloud ; vérifier `gh auth status` avant tout push). Changer CACHE dans sw.js à chaque nouvelle version.
 - Règles confirmées : une réduction par bouteille, une seule caisse cash.
-- Prochaine action : essai par l'utilisateur sur le vrai iPad, puis retours.
+- Prochaine action : push sur GitHub (avec accord), puis nouvel essai sur l'iPad.
 - Détail : voir PLAN.md.

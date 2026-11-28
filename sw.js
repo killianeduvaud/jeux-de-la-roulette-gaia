@@ -4,9 +4,9 @@
    Ce petit programme garde une copie de la caisse dans la mémoire de l'iPad.
    - Avec internet : il prend toujours la dernière version, et met la copie à jour.
    - Sans internet : il ouvre la copie gardée. La caisse marche en mode avion.
-   Il n'est utilisé que sur la version publiée sur GitHub (pas sur le Mac).
+   Il n'est utilisé que sur la version publiée sur GitHub.
    ========================================================================== */
-const CACHE = "gaia-caisse-v1";   // changer ce nom force une copie neuve
+const CACHE = "gaia-caisse-v2";   // changer ce nom force une copie neuve
 const FICHIERS = [
   "./", "index.html", "manifest.webmanifest",
   "css/style.css", "js/lots.js", "js/caisse.js", "js/roulette.js",

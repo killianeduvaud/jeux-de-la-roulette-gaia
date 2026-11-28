@@ -18,10 +18,14 @@
 - [x] Ouverture sur iPad + Mac : serveur local, partage des ventes, code, icône d'app
 - [x] Tests dans le navigateur (ordinateur, tablette, téléphone) et mise à jour du LISEZ-MOI
 - [x] Fenêtre « Valider le gain » (Gaïa, bon, bonbons) : valider / le client refuse / lancé par erreur
-- [ ] Essai sur le vrai iPad par l'utilisateur (même Wi-Fi que le Mac)
 - [x] Version « full local » sans lien : rôles, carte « À reporter », onglet « Report roulette », bons sans blocage, AirDrop
 - [x] iPad sans le Mac : version hors ligne publiée sur GitHub Pages (compte killianeduvaud)
 - [x] Règles confirmées : une réduction par bouteille, une seule caisse cash (même fond)
+- [x] Retours iPad (28/11) : seulement la version hors ligne, roue sans limite qui n'enregistre rien
+- [x] Une seule caisse : bouteilles + parties de roue dans la même vente (0 bouteille possible)
+- [x] Bouton spécial « Gaïa gagnée à la roue » dans la caisse
+- [ ] Envoyer sur GitHub (avec l'accord de l'utilisateur) pour mettre à jour l'iPad
+- [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
 
@@ -126,5 +130,13 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - Testé : rechargement sans internet OK (police, Excel, vente, tirage). `.env` absent du site.
 - Après une modification : commit + push, puis changer `CACHE` dans sw.js si besoin de forcer une copie neuve.
 
+## Version « une seule caisse » (28/11/2026, après l'essai sur iPad)
+- Demandes : utiliser seulement la version hors ligne ; roue lançable sans limite, qui n'envoie rien à la caisse ; caisse bouteilles et caisse roulette fusionnées ; pouvoir encaisser seulement des parties ; bouton spécial quand quelqu'un gagne une Gaïa.
+- Onglets : Caisse, Roue, Historique, Bilan (plus de sélecteur Bouteilles / Roulette).
+- Enregistrements : `kind: "bouteille"` (qty, parties, coupons, bons, prix de chaque chose) et `kind: "gaia"` (Gaïa gagnée, numérotée G1, G2…). Les anciens enregistrements parties / tirage / report sont ignorés (c'était des données d'essai).
+- Supprimé : serveur.py, « Lancer la caisse.command », code de la caisse, rôles d'appareil, report, fenêtre « Valider le gain », coût des bonbons (la roue n'enregistre plus les bonbons). Le bon de 2 CHF n'est plus vérifié par la roue : le caissier regarde le bon du client.
+- sw.js : CACHE = "gaia-caisse-v2" pour que l'iPad prenne la nouvelle version.
+- Testé dans le navigateur : parties seules (2 CHF, rendu 3 CHF), vente vide refusée, vente mixte Twint 8 CHF (2 bout. − coupon − bon + 3 parties), Gaïa gagnée (stock −1, double appui), annulation, bilan (cagnotte 10 CHF = 5 + 5), roue lancée deux fois sans rien enregistrer, écran gros lot, rechargement, aucune erreur.
+
 ## Prochaine action
-L'utilisateur essaie sur le vrai iPad (méthode Wi-Fi et icône « Gaïa hors ligne ») (voir LISEZ-MOI.txt). Ensuite, retours éventuels sur le design ou les règles (une réduction par bouteille, une seule caisse cash pour bouteilles + roulette).
+Avec l'accord de l'utilisateur : commit + push sur GitHub (compte killianeduvaud, vérifier `gh auth status`). Puis il ouvre l'icône sur l'iPad avec internet une fois pour recevoir la nouvelle version, et refait un essai.
