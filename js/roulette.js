@@ -177,6 +177,7 @@ function animerConfettis() {
 
 let derniereCarte = "";
 function renderRoue() {
+  $("prixPartie").textContent = court(cfg.partie);   // prix réglé dans Bilan > Réglages
   const b = $("spinBtn");
   b.disabled = enRotation;
   b.textContent = enRotation ? "La roue tourne…" : dernier && dernier.lot === "relance" ? "Relancer gratuitement" : "Lancer la roue";

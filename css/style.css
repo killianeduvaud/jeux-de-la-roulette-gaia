@@ -173,16 +173,20 @@ textarea { width: 100%; min-height: 120px; border: 1px solid var(--line); border
 .w-pointer svg { display: block; width: 100%; height: auto; }
 .go.big { max-width: 400px; font-size: 26px; margin-top: 2px; }
 
+/* Étiquette de prix « 1 CHF la partie » : comme une étiquette collée sur le stand */
+.prix-partie { margin: -4px 0 22px; display: inline-flex; align-items: baseline; gap: 6px; background: var(--sun); color: var(--ink); border-radius: 12px; padding: 6px 16px 7px;
+  font-family: var(--display); font-size: 20px; line-height: 1.1; transform: rotate(-2deg); box-shadow: 0 3px 0 #D99412; }
+.prix-partie span { font-size: 1.5em; color: var(--orange-d); }
+
 /* Petits boutons de la roue : plein écran et « ⋯ » (chances) */
-.wheel-card { position: relative; }
-.roue-outils { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; z-index: 2; }
+/* Sur leur propre ligne, en haut à droite de la carte (jamais par-dessus le titre) */
+.roue-outils { align-self: flex-end; display: flex; gap: 6px; z-index: 2; margin: -8px -8px -6px 0; }
 .outil { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px; padding: 8px 14px; min-height: 44px; font-weight: 700; font-size: 14px; }
 .outil:hover { border-color: var(--orange); color: var(--orange-d); }
 .outil svg { width: 18px; height: 18px; flex: none; }
 .outil.rond { width: 44px; padding: 0; justify-content: center; }
 .outil[aria-expanded="true"] { background: var(--orange-d); border-color: var(--orange-d); color: #fff; }
 .ic-sortir { display: none; }
-@media (max-width: 640px) { .roue-outils { position: static; align-self: flex-end; } }   /* petit écran : au-dessus du titre */
 
 /* ---------- Roue en plein écran ----------
    Plus d'en-tête, d'onglets ni de pied de page : la roue prend toute la place.
@@ -199,12 +203,13 @@ body.roue-plein .outil:not([aria-expanded="true"]) { background: rgba(255,255,25
 body.roue-plein .ic-plein { display: none; }
 body.roue-plein .ic-sortir { display: block; }
 body.roue-plein .tagline { font-size: clamp(40px, 6vh, 64px); }
+body.roue-plein .prix-partie { font-size: clamp(20px, 2.8vh, 28px); }
 /* Taille de la roue : la plus grande possible, en laissant la place au titre et au bouton */
-body.roue-plein .wheel { width: min(100%, calc(100vh - 340px)); width: min(100%, calc(100dvh - 340px)); }
+body.roue-plein .wheel { width: min(100%, calc(100vh - 410px)); width: min(100%, calc(100dvh - 410px)); }
 body.roue-plein .stack { max-width: 560px; width: 100%; margin: 0 auto; }
 @media (orientation: landscape) {
   body.roue-plein .grid.roue { grid-template-columns: minmax(0, 1fr) minmax(260px, 360px); }
-  body.roue-plein .wheel { width: min(100%, calc(100vh - 190px)); width: min(100%, calc(100dvh - 190px)); }
+  body.roue-plein .wheel { width: min(100%, calc(100vh - 260px)); width: min(100%, calc(100dvh - 260px)); }
 }
 /* Logo de la marque, seulement en plein écran (écran du stand) */
 .roue-logo { display: none; }

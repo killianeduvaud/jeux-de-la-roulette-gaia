@@ -28,6 +28,7 @@ LES 4 ONGLETS
     la roue prend toute la place. Pour revenir à la caisse : bouton « Revenir » dans le coin.
     Conseil : ouvrez la caisse depuis l'icône de l'iPad, il n'y a alors plus de barre Safari.
   · Les chances sont cachées : petit bouton « ⋯ » pour les afficher, « Fermer » pour les cacher.
+  · L'étiquette « 1 CHF la partie » suit le prix réglé dans Bilan > Réglages.
 - Historique : toutes les ventes du jour (ou des deux jours). Les Gaïa gagnées sont
   numérotées G1, G2… Une erreur : « Annuler » (deux appuis), la ligne reste barrée.
 - Bilan : la cagnotte (bouteilles + parties de roue), la caisse du jour (fond de caisse,

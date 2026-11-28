@@ -30,6 +30,8 @@
 - [x] Don de soutien envoyé sur GitHub
 - [x] Roue en plein écran (bouton « Plein écran » / « Revenir ») et chances cachées derrière « ⋯ »
 - [x] Plein écran et chances cachées envoyés sur GitHub
+- [x] Étiquette « 1 CHF la partie » sur la roue (normal et plein écran)
+- [x] Étiquette de prix envoyée sur GitHub
 - [ ] Nouvel essai sur le vrai iPad par l'utilisateur
 
 ---
@@ -158,6 +160,11 @@ Sur 50 parties (50 CHF) : environ 24 à 26 CHF de bénéfice en moyenne ; 9 fois
 - Tableau « Les chances, en vrai » caché par défaut ; bouton « ⋯ » pour l'ouvrir (fenêtre dans le coin en plein écran), « Fermer » pour le cacher. Les chances affichées restent calculées depuis CASES.
 - Petit écran : les boutons passent au-dessus du titre. sw.js : CACHE = "gaia-caisse-v5".
 - Testé : iPad couché (roue 630 px, sans défilement), debout, téléphone, lancer en plein écran, retour sur l'onglet Roue.
+
+## Étiquette « 1 CHF la partie » (28/11/2026)
+- Sous « Tente ta chance ! », étiquette jaune (couleur sun) légèrement penchée ; le chiffre vient de cfg.partie (Réglages). Plus grande en plein écran ; la taille de la roue en plein écran laisse sa place (100dvh − 260 px couché, − 410 px debout).
+- Petits boutons (Plein écran, ⋯) désormais sur leur propre ligne au-dessus du titre (ils collaient au titre sur iPad). sw.js : CACHE = "gaia-caisse-v6".
+- Testé : écart étiquette / flèche 16 px (normal) et 13 px (plein écran), pas de défilement en plein écran, boutons jamais sur le titre.
 
 ## Prochaine action
 En ligne (28/11). L'utilisateur fait la mise à jour de l'iPad (ouvrir l'icône avec internet, fermer, rouvrir).
